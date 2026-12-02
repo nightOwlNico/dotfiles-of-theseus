@@ -1,1 +1,0 @@
-# Pop!_OS + Zsh

@@ -309,6 +309,29 @@ replacing it.
 The WezTerm configuration explicitly uses pwsh.exe.
 -->
 
+#### Developer Mode
+
+Enable Windows Developer Mode to allow the creation of symbolic links
+from non-elevated PowerShell 7 sessions.
+
+```powershell
+Start-Process "ms-settings:developers"
+```
+
+<!--
+Windows PowerShell 5.1 does not support unprivileged symbolic link
+creation through Developer Mode. PowerShell 7 does.
+
+Official documentation:
+https://learn.microsoft.com/en-us/windows/advanced-settings/developer-mode
+
+PowerShell symbolic link documentation:
+https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/new-item
+
+Relevant PowerShell issue:
+https://github.com/PowerShell/PowerShell/issues/7967
+-->
+
 ### WezTerm
 
 <!--
@@ -408,7 +431,8 @@ winget install --id wez.wezterm.nightly --exact --source winget
 - Clone `dotfiles-of-theseus` directly into your home directory (`~/dotfiles-of-theseus`).
 - Ensure the source configuration files exist before creating symbolic links.
 - Back up or remove any existing destination files before creating symbolic links.
-- On Windows, enable Developer Mode or use an elevated PowerShell session if required.
+- On Windows, use PowerShell 7 with Developer Mode enabled or run PowerShell as Administrator.
+- Windows PowerShell 5.1 requires elevation to create symbolic links, even when Developer Mode is enabled.
 
 <!--
 WezTerm Configuration Location

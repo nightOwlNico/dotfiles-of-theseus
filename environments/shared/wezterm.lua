@@ -2,6 +2,31 @@ local wezterm = require 'wezterm'
 local mux = wezterm.mux
 local config = wezterm.config_builder()
 
+-- Watch the actual Git-managed configuration file for changes.
+-- The actual configuration file lives in the dotfiles repository and is
+-- symbolically linked to ~/.wezterm.lua.
+--
+-- Filesystem change notifications may not reliably propagate through
+-- symbolic links. Explicitly watch the repository file so that saving
+-- changes in an editor or updating the file through Git can trigger
+-- automatic configuration reloading.
+--
+-- Use wezterm.home_dir and forward slashes for compatibility with both
+-- Windows and Pop!_OS.
+--
+-- Official documentation:
+-- https://wezterm.org/config/lua/config/automatically_reload_config.html
+-- https://wezterm.org/config/lua/wezterm/add_to_config_reload_watch_list.html
+-- https://wezterm.org/config/lua/wezterm/home_dir.html
+--
+-- Related discussion with WezTerm's creator:
+-- https://github.com/wezterm/wezterm/issues/1697
+--
+-- WezTerm intentionally excludes the home directory from automatic
+-- parent-directory watching to avoid excessive configuration reloads:
+-- https://github.com/wezterm/wezterm/commit/c85fce703d698391d47f58336c0b0a8ecc109aaa
+wezterm.add_to_config_reload_watch_list(wezterm.home_dir .. '/dotfiles-of-theseus/environments/shared/wezterm.lua')
+
 -- Download from https://github.com/aristocratos/btop4win/releases (latest release),
 -- grabbing the "btop4win-LHM-x64.zip" asset (the LHM variant, for LibreHardwareMonitor sensor support),
 -- then extract it and point this shared path at the extracted "btop4win" folder.

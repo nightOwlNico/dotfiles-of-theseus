@@ -12,44 +12,53 @@ Found email from []
 git config --global user.email "77067922+nightOwlNico@users.noreply.github.com"
 ```
 
-# Pop!_OS + Zsh
+## Symlinking
 
-# Windows + PowerShell
+### Prerequisites
 
-========================== Custom Config Locations ==========================
-wezterm config location = C:\Users\Nico\.wezterm.lua
-starship config location = C:\Users\Nico\starship.toml
-lsd config location = C:\Users\Nico\AppData\Roaming\lsd\config.yaml
-fastfetch config location = C:\ProgramData\fastfetch\config.jsonc
-worktrunk config location = $env:APPDATA\worktrunk\config.toml
-^^^^^^^^^^^^^^^^^^^^^^^^^^ Custom Config Locations ^^^^^^^^^^^^^^^^^^^^^^^^^^
+- Clone `dotfiles-of-theseus` directly into your home directory (`~/dotfiles-of-theseus`).
+- Ensure the source configuration files exist before creating symbolic links.
+- Back up or remove any existing destination files before creating symbolic links.
+- On Windows, enable Developer Mode or use an elevated PowerShell session if required.
 
-======================== Cli Utilities With No Config ========================
-coreutils
-bat
-tlrc (tldr)
-^^^^^^^^^^^^^^^^^^^^^^^^ Cli Utilities With No Config ^^^^^^^^^^^^^^^^^^^^^^^^
+### WezTerm
+<!--
+WezTerm Configuration Location
 
-## Starred Repos
+The shared WezTerm configuration is stored in:
+    ~/dotfiles-of-theseus/environments/shared/wezterm.lua
+
+It is symbolically linked to:
+    ~/.wezterm.lua
+
+This destination was selected because it is the location recommended by
+both the official WezTerm documentation and WezTerm's creator, Wez Furlong,
+for single-file configurations across all operating systems.
+
+Wez Furlong (March 5, 2023):
+
+"As the docs say, I recommend that you put `.wezterm.lua` in your home directory on all operating systems."
+
+Source:
+https://github.com/wezterm/wezterm/discussions/3195
+
+Official WezTerm configuration documentation:
+https://wezterm.org/config/files.html#configuration-files
+
+Although WezTerm also supports ~/.config/wezterm/wezterm.lua, that location
+is particularly useful for more complex configurations spanning multiple
+files. This repository uses a single shared WezTerm configuration file,
+so ~/.wezterm.lua is preferred.
+-->
+
+#### Pop!_OS - Zsh
+
+```zsh
+ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/shared/wezterm.lua" "$HOME/.wezterm.lua"
 ```
-https://github.com/imbushuo/mac-precision-touchpad
 
-https://github.com/uutils/coreutils
+#### Windows - PowerShell
 
-https://github.com/fastfetch-cli/fastfetch
-
-https://github.com/lsd-rs/lsd
-
-https://github.com/tldr-pages/tlrc
-
-https://github.com/sharkdp/bat
-
-https://github.com/wezterm/wezterm
-
-https://github.com/starship/starship
-
-https://github.com/1j01/window-switcher
-https://github.com/Nico-Andruzzi-Chaos/window-switcher
-
-https://github.com/aristocratos/btop4win
+```powershell
+New-Item -ItemType SymbolicLink -Path "$HOME\.wezterm.lua" -Target "$HOME\dotfiles-of-theseus\environments\shared\wezterm.lua"
 ```

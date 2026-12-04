@@ -154,10 +154,10 @@ if is_windows then
     'ls',
   }
 
-  -- -- Initial/fallback working directory.
-  -- -- However, subsequent panes/tabs/windows will generally inherit the active
-  -- -- pane's working directory when WezTerm can determine it.
-  -- config.default_cwd = [[E:\]]
+  -- Initial/fallback working directory.
+  -- However, subsequent panes/tabs/windows will generally inherit the active
+  -- pane's working directory when WezTerm can determine it.
+  config.default_cwd = [[E:\]]
 elseif is_pop_os then
   -- Pop!_OS settings
 end

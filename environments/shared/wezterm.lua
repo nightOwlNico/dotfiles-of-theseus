@@ -71,7 +71,7 @@ if is_windows then
     -- Tab 2: Open the normal dev shell
     -- Explicit args here intentionally bypass config.default_prog,
     local dev_tab, dev_pane = window:spawn_tab {
-      cwd = [[E:]],
+      cwd = [[E:\]],
 
       -- Currently commenting out args (which will then use config.default_prog's args)
       -- because WezTerm has a bug where it ignores `cwd` when `spawn_tab` specifies both `cwd` and `args`

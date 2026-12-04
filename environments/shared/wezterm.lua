@@ -33,7 +33,6 @@ if target:find("linux", 1, true) then
 
         file:close()
     end
-
 elseif target:find("windows", 1, true) then
     is_windows = true
 end

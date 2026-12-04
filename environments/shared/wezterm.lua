@@ -50,8 +50,19 @@ if is_windows then
     -- The executable name that is located inside the directory specified by btop_dir.
     local btop_exe = btop_dir .. [[\btop4win.exe]]
 
-    -- Tab 1: Run btop4win/LHM from its install directory
-    -- Explicit args here intentionally bypass config.default_prog,
+    -- Tab 1: Run btop4win-LHM from its install directory with elevated privileges
+    -- because some LibreHardwareMonitor sensors require administrator access.
+    -- https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#administrator-rights
+    --
+    -- Requires native Sudo for Windows (Windows 11 24H2 or later),
+    -- enabled in Settings > System > Advanced and configured in Inline mode.
+    -- Alternatively, configure it from an elevated PowerShell session:
+    --   sudo config --enable normal
+    -- Inline mode keeps btop4win interactive within the existing terminal pane.
+    -- See Microsoft's documentation for configuration and security considerations:
+    -- https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
+    --
+    -- Explicit args intentionally override config.default_prog.
     local btop_tab, btop_pane, window = mux.spawn_window {
       cwd = btop_dir,
       args = {

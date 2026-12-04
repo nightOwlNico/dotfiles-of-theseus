@@ -68,22 +68,47 @@ if is_windows then
     -- Request maximization before running the dev-shell startup commands
     window:gui_window():maximize()
 
-    -- Tab 2: Open the normal dev shell
-    -- Explicit args here intentionally bypass config.default_prog,
-    local dev_tab, dev_pane = window:spawn_tab {
-      cwd = [[E:\]],
+    -- ====================================================================================================
+    -- -- Tab 2: Open the normal dev shell
+    -- -- Explicit args here intentionally bypass config.default_prog,
+    -- local dev_tab, dev_pane = window:spawn_tab {
+    --   cwd = [[E:\]],
 
-      -- Currently commenting out args (which will then use config.default_prog's args)
-      -- because WezTerm has a bug where it ignores `cwd` when `spawn_tab` specifies both `cwd` and `args`
-      -- (https://github.com/wezterm/wezterm/issues/8150) and we need/want cwd to be respected
-      -- args = {
-      --   "pwsh.exe",
-      --   "-NoLogo",
-      -- },
-    }
+    --   -- Currently commenting out args (which will then use config.default_prog's args)
+    --   -- because WezTerm has a bug where it ignores `cwd` when `spawn_tab` specifies both `cwd` and `args`
+    --   -- (https://github.com/wezterm/wezterm/issues/8150) and we need/want cwd to be respected
+    --   -- args = {
+    --   --   "pwsh.exe",
+    --   --   "-NoLogo",
+    --   -- },
+    -- }
 
+    -- -- Use cls to clear the pane before running fastfetch and ls
+    -- dev_pane:send_text("cls; fastfetch; ls\r")
+    -- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    -- ====================================================================================================
+    -- Tab 2: Open the dev shell and run startup commands after profile loading.
+    -- Use PowerShell's -WorkingDirectory instead of WezTerm's cwd to work
+    -- around the bug affecting spawn_tab when cwd and args are both specified.
+    -- https://github.com/wezterm/wezterm/issues/8150
+    -- https://github.com/wezterm/wezterm/pull/8197
+    -- https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_pwsh
+    -- Using -Command eliminates the need for WezTerm to determine whether PowerShell is ready
+    -- since PowerShell manages its own initialization and command execution.
+    -- It also eliminates the redundant ls execution that default_prog performs.
     -- Use cls to clear the pane before running fastfetch and ls
-    dev_pane:send_text("cls; fastfetch; ls\r")
+    local dev_tab = window:spawn_tab {
+      args = {
+        'pwsh.exe',
+        '-NoLogo',
+        '-NoExit',
+        '-WorkingDirectory',
+        [[E:\]],
+        '-Command',
+        'cls; fastfetch; ls',
+      },
+    }
+    -- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
     -- Leave the normal dev tab focused
     dev_tab:activate()

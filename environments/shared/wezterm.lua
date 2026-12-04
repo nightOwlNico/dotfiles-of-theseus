@@ -9,55 +9,89 @@ local config = wezterm.config_builder()
 -- https://wezterm.org/config/lua/wezterm/add_to_config_reload_watch_list.html
 wezterm.add_to_config_reload_watch_list(wezterm.home_dir .. '/dotfiles-of-theseus/environments/shared/wezterm.lua')
 
--- Download from https://github.com/aristocratos/btop4win/releases (latest release),
--- grabbing the "btop4win-LHM-x64.zip" asset (the LHM variant, for LibreHardwareMonitor sensor support),
--- then extract it and point this shared path at the extracted "btop4win" folder.
-local btop_dir = [[D:\dev\btop4win-LHM-x64\btop4win]]
+-- Operating system detection
+-- https://wezterm.org/config/lua/wezterm/target_triple.html
+-- https://freedesktop.org/software/systemd/man/latest/os-release.html
+local target = wezterm.target_triple
+local is_windows = false
+local is_pop_os = false
 
--- Set up the startup window with btop4win/LHM in the first tab,
--- the normal dev shell in the second tab, and leave the dev tab focused
-wezterm.on('gui-startup', function()
-  -- The executable name that is located inside the directory specified by btop_dir.
-  local btop_exe = btop_dir .. [[\btop4win.exe]]
+if target:find("linux", 1, true) then
+    local file = io.open("/etc/os-release", "r")
+        or io.open("/usr/lib/os-release", "r")
 
-  -- Tab 1: Run btop4win/LHM from its install directory
-  -- Explicit args here intentionally bypass config.default_prog,
-  local btop_tab, btop_pane, window = mux.spawn_window {
-    cwd = btop_dir,
-    args = {
-      'pwsh.exe',
-      '-NoLogo',
-      '-NoExit',
-      '-Command',
-      string.format([[sudo "%s"]], btop_exe),
-    },
-  }
+    if file then
+        for line in file:lines() do
+            local id = line:match("^ID=(.*)$")
 
-  btop_tab:set_title('btop4win-LHM')
+            if id then
+                is_pop_os = id == "pop"
+                    or id == '"pop"'
+                    or id == "'pop'"
+            end
+        end
 
-  -- Request maximization before running the dev-shell startup commands
-  window:gui_window():maximize()
+        file:close()
+    end
 
-  -- Tab 2: Open the normal dev shell
-  -- Explicit args here intentionally bypass config.default_prog,
-  local dev_tab, dev_pane = window:spawn_tab {
-    cwd = [[E:]],
+elseif target:find("windows", 1, true) then
+    is_windows = true
+end
 
-    -- Currently commenting out args (which will then use config.default_prog's args)
-    -- because WezTerm has a bug where it ignores `cwd` when `spawn_tab` specifies both `cwd` and `args`
-    -- (https://github.com/wezterm/wezterm/issues/8150) and we need/want cwd to be respected
-    -- args = {
-    --   "pwsh.exe",
-    --   "-NoLogo",
-    -- },
-  }
+if is_windows then
+  -- Download from https://github.com/aristocratos/btop4win/releases (latest release),
+  -- grabbing the "btop4win-LHM-x64.zip" asset (the LHM variant, for LibreHardwareMonitor sensor support),
+  -- then extract it and point this shared path at the extracted "btop4win" folder.
+  local btop_dir = [[D:\dev\btop4win-LHM-x64\btop4win]]
 
-  -- Use cls to clear the pane before running fastfetch and ls
-  dev_pane:send_text("cls; fastfetch; ls\r")
+  -- Set up the startup window with btop4win/LHM in the first tab,
+  -- the normal dev shell in the second tab, and leave the dev tab focused
+  wezterm.on('gui-startup', function()
+    -- The executable name that is located inside the directory specified by btop_dir.
+    local btop_exe = btop_dir .. [[\btop4win.exe]]
 
-  -- Leave the normal dev tab focused
-  dev_tab:activate()
-end)
+    -- Tab 1: Run btop4win/LHM from its install directory
+    -- Explicit args here intentionally bypass config.default_prog,
+    local btop_tab, btop_pane, window = mux.spawn_window {
+      cwd = btop_dir,
+      args = {
+        'pwsh.exe',
+        '-NoLogo',
+        '-NoExit',
+        '-Command',
+        string.format([[sudo "%s"]], btop_exe),
+      },
+    }
+
+    btop_tab:set_title('btop4win-LHM')
+
+    -- Request maximization before running the dev-shell startup commands
+    window:gui_window():maximize()
+
+    -- Tab 2: Open the normal dev shell
+    -- Explicit args here intentionally bypass config.default_prog,
+    local dev_tab, dev_pane = window:spawn_tab {
+      cwd = [[E:]],
+
+      -- Currently commenting out args (which will then use config.default_prog's args)
+      -- because WezTerm has a bug where it ignores `cwd` when `spawn_tab` specifies both `cwd` and `args`
+      -- (https://github.com/wezterm/wezterm/issues/8150) and we need/want cwd to be respected
+      -- args = {
+      --   "pwsh.exe",
+      --   "-NoLogo",
+      -- },
+    }
+
+    -- Use cls to clear the pane before running fastfetch and ls
+    dev_pane:send_text("cls; fastfetch; ls\r")
+
+    -- Leave the normal dev tab focused
+    dev_tab:activate()
+  end)
+elseif is_pop_os then
+  -- Pop!_OS settings
+end
+
 
 wezterm.on('format-tab-title', function(tab)
   local title = tab.tab_title
@@ -72,25 +106,25 @@ wezterm.on('format-tab-title', function(tab)
   return string.format('%d: %s', tab.tab_index + 1, title)
 end)
 
--- ======================= !!! WINDOWS ONLY SETTINGS !!! =======================
--- config.default_prog = { "powershell.exe", "-NoExit", "-Command", "ls" }
--- config.default_prog = { "pwsh.exe", "-NoLogo" }
-
--- Default shell for panes/tabs/windows that don't specify their own program.
--- Load the normal PowerShell profile, run the custom `ls`, then stay interactive.
-config.default_prog = {
-  'pwsh.exe',
-  '-NoLogo',
-  '-NoExit',
-  '-Command',
-  'ls',
-}
+if is_windows then
+  -- Default shell for panes/tabs/windows that don't specify their own program.
+  -- Load the normal PowerShell profile, run the custom `ls`, then stay interactive.
+  -- "powershell.exe" is the old/default powershell - "pwsh.exe" is the modern powershell
+  config.default_prog = {
+    'pwsh.exe',
+    '-NoLogo',
+    '-NoExit',
+    '-Command',
+    'ls',
+  }
+elseif is_pop_os then
+  -- Pop!_OS settings
+end
 
 -- -- Initial/fallback working directory.
 -- -- However, subsequent panes/tabs/windows will generally inherit the active
 -- -- pane's working directory when WezTerm can determine it.
 -- config.default_cwd = [[D:\dev]]
--- ^^^^^^^^^^^^^^^^^^^^^^^ !!! WINDOWS ONLY SETTINGS !!! ^^^^^^^^^^^^^^^^^^^^^^^
 
 config.window_decorations = "RESIZE"
 config.hide_tab_bar_if_only_one_tab = true

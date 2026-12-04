@@ -202,6 +202,8 @@ config.hide_tab_bar_if_only_one_tab = true
 --   family = 'MonoLisa',
 --   harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' },
 -- }
+
+-- MonoLisa must be installed separately on this operating system.
 -- Use MonoLisa for text and prioritize Nerd Font Symbols for characters
 -- MonoLisa lacks. WezTerm's automatic fallbacks otherwise try JetBrains
 -- Mono before Nerd Font Symbols, potentially mixing symbol designs with

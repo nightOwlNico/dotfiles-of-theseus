@@ -92,7 +92,6 @@ elseif is_pop_os then
   -- Pop!_OS settings
 end
 
-
 wezterm.on('format-tab-title', function(tab)
   local title = tab.tab_title
 
@@ -117,14 +116,14 @@ if is_windows then
     '-Command',
     'ls',
   }
+
+  -- -- Initial/fallback working directory.
+  -- -- However, subsequent panes/tabs/windows will generally inherit the active
+  -- -- pane's working directory when WezTerm can determine it.
+  -- config.default_cwd = [[E:\]]
 elseif is_pop_os then
   -- Pop!_OS settings
 end
-
--- -- Initial/fallback working directory.
--- -- However, subsequent panes/tabs/windows will generally inherit the active
--- -- pane's working directory when WezTerm can determine it.
--- config.default_cwd = [[D:\dev]]
 
 config.window_decorations = "RESIZE"
 config.hide_tab_bar_if_only_one_tab = true
@@ -135,7 +134,6 @@ config.hide_tab_bar_if_only_one_tab = true
 -- (https://github.com/wezterm/wezterm/issues/5003)
 -- config.switch_to_last_active_tab_when_closing_tab = true
 -- ^^^^^^^^^^^^?NO LONGER NEEDED NOW THAT USING THE 'NIGHTLY' BUILD?^^^^^^^^^^^^
-
 
 -- config.background = {
 --   -- Layer 1: Black terminal background at 100% width, height, and opacity

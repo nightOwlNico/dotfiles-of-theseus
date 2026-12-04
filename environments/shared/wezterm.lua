@@ -63,6 +63,7 @@ if is_windows then
     -- https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
     --
     -- Explicit args intentionally override config.default_prog.
+    -- Specifying sudo.exe explicitly avoids potential conflicts with PowerShell aliases or functions introduced in the future.
     local btop_tab, btop_pane, window = mux.spawn_window {
       cwd = btop_dir,
       args = {
@@ -70,7 +71,7 @@ if is_windows then
         '-NoLogo',
         '-NoExit',
         '-Command',
-        string.format([[sudo "%s"]], btop_exe),
+        string.format([[sudo.exe "%s"]], btop_exe),
       },
     }
 

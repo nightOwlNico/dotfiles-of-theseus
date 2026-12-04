@@ -1,4 +1,4 @@
-# dotfiles-of-theseus
+# dotfiles-of-theseus (DOT)
 An ever-evolving development environment, one dotfile at a time
 
 ## Initial Setup

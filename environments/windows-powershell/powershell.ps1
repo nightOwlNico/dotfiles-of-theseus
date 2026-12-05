@@ -1,6 +1,6 @@
 # ========================== Custom Config Locations ==========================
 # wezterm config location = C:\Users\Nico\.wezterm.lua
-# starship config location = C:\Users\Nico\starship.toml
+# starship config location = $HOME\.config\starship.toml
 # lsd config location = C:\Users\Nico\AppData\Roaming\lsd\config.yaml
 # fastfetch config location = C:\ProgramData\fastfetch\config.jsonc
 # worktrunk config location = $env:APPDATA\worktrunk\config.toml
@@ -86,9 +86,6 @@ $ExecutionContext.SessionState.InvokeCommand.LocationChangedAction = {
 
 # Keep MOON_ICON synchronized with Moon Icon Daemon's published icon.
 . 'D:\dev\moon-icon-daemon\shell-scripts\sync-moon-icon.ps1'
-
-$ENV:STARSHIP_CONFIG = "$HOME\starship.toml"
-$ENV:STARSHIP_CACHE = "$HOME\AppData\Local\Temp"
 
 # ================== Shell Integration for WezTerm + Starship ==================
 # https://wezterm.org/shell-integration.html#osc-7-on-windows-with-powershell-with-starship

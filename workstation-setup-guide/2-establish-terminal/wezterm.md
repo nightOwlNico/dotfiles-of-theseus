@@ -42,7 +42,21 @@ Although WezTerm also supports ~/.config/wezterm/wezterm.lua, that location
 is particularly useful for more complex configurations spanning multiple
 files. This repository uses a single shared WezTerm configuration file,
 so ~/.wezterm.lua is preferred.
+-->
 
+### Pop!_OS - Zsh
+
+```zsh
+ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/shared/wezterm.lua" "$HOME/.wezterm.lua"
+```
+
+### Windows - PowerShell
+
+```powershell
+New-Item -ItemType SymbolicLink -Path "$HOME\.wezterm.lua" -Target "$HOME\dotfiles-of-theseus\environments\shared\wezterm.lua"
+```
+
+<!-- 
 Both symlinking commands intentionally omit overwrite flags.
 Existing destination files, directories, and symbolic links must not
 be automatically replaced.
@@ -59,16 +73,4 @@ https://www.gnu.org/software/coreutils/manual/html_node/ln-invocation.html
 
 PowerShell New-Item documentation:
 https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/new-item
--->
-
-### Pop!_OS - Zsh
-
-```zsh
-ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/shared/wezterm.lua" "$HOME/.wezterm.lua"
-```
-
-### Windows - PowerShell
-
-```powershell
-New-Item -ItemType SymbolicLink -Path "$HOME\.wezterm.lua" -Target "$HOME\dotfiles-of-theseus\environments\shared\wezterm.lua"
-```
+ -->

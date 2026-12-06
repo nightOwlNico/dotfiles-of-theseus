@@ -36,7 +36,7 @@ color:
 # When "classic" is set, this is set to "date".
 # Possible values: date, locale, relative, '+<date_format>'
 # `date_format` will be a `strftime` formatted value. e.g. `date: '+%d %b %y %X'` will give you a date like this: 17 Jun 21 20:14:55
-date: '+%Y/%b/%-d %a %H:%M'
+date: "+%Y/%b/%-d %a %H:%M"
 
 # == Dereference ==
 # Whether to dereference symbolic links.
@@ -59,7 +59,7 @@ icons:
   theme: fancy
   # Separator between icon and the name
   # Default to 1 space
-  separator: ' '
+  separator: " "
 
 # == Ignore Globs ==
 # A list of globs to ignore when listing.
@@ -151,4 +151,4 @@ truncate-owner:
   # Number of characters to keep. By default, no truncation is done (empty value).
   after:
   # String to be appended to a name if truncated.
-  marker: ''
+  marker: ""

@@ -1,5 +1,5 @@
 # ========================== Custom Config Locations ==========================
-# wezterm config location = C:\Users\Nico\.wezterm.lua
+# wezterm config location = $HOME\.wezterm.lua
 # starship config location = $HOME\.config\starship.toml
 # lsd config location = $HOME\.config\lsd\config.yaml
 # fastfetch config location = $HOME\.config\fastfetch\config.jsonc

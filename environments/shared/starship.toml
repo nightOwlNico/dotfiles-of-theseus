@@ -11,14 +11,11 @@
 #   emoji → Nerd Font → prompt character
 # format = "$all${env_var.MOON_ICON_EMOJI}${env_var.MOON_ICON_NERD_FONT}$character"
 
-
-
 # Global timeout for commands executed by Starship modules.
 # command_timeout = 3000
 
 format = "$all${custom.moon_imgcat}$character"
 # format = "$directory$line_break${custom.moon_imgcat}$character"
-
 
 # ---------------------------------------------------------------------------
 # Moon Image — Precomputed OSC 1337
@@ -43,8 +40,6 @@ command = 'type %TEMP%\moon-starship-wide-positioned3.osc & ver >nul'
 
 format = "$output"
 unsafe_no_escape = true
-
-
 
 # ---------------------------------------------------------------------------
 # Moon Icon Daemon — Emoji
@@ -109,7 +104,6 @@ default = "\ueb68"
 # additional text, styling, or spacing from the env_var module.
 format = "$env_value"
 disabled = true
-
 
 # ---------------------------------------------------------------------------
 # Prompt character

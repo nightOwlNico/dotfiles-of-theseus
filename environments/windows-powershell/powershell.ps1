@@ -8,6 +8,40 @@
 # vscode config location = $env:APPDATA\Code\User\settings.json
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^ Custom Config Locations ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+# ============================ Dotfiles Verification ===========================
+function test-dotfiles {
+    $links = [ordered]@{
+        "$PROFILE" = "$HOME\dotfiles-of-theseus\environments\windows-powershell\powershell.ps1"
+        "$HOME\.wezterm.lua" = "$HOME\dotfiles-of-theseus\environments\shared\wezterm.lua"
+        "$HOME\.config\starship.toml" = "$HOME\dotfiles-of-theseus\environments\shared\starship.toml"
+        "$HOME\.config\lsd\config.yaml" = "$HOME\dotfiles-of-theseus\environments\shared\lsd.yaml"
+        "$HOME\.config\fastfetch\config.jsonc" = "$HOME\dotfiles-of-theseus\environments\shared\fastfetch.jsonc"
+        "$env:APPDATA\worktrunk\config.toml" = "$HOME\dotfiles-of-theseus\environments\windows-powershell\worktrunk.toml"
+        "$env:APPDATA\Code\User\settings.json" = "$HOME\dotfiles-of-theseus\environments\shared\vscode.settings.jsonc"
+    }
+
+    foreach ($entry in $links.GetEnumerator()) {
+        $link = Get-Item -LiteralPath $entry.Key -ErrorAction SilentlyContinue
+
+        if ($null -eq $link) {
+            Write-Host "FAIL: $($entry.Key) - Missing" -ForegroundColor Red
+        }
+        elseif ($link.LinkType -ne "SymbolicLink") {
+            Write-Host "FAIL: $($entry.Key) - Not a symbolic link" -ForegroundColor Red
+        }
+        elseif ($link.Target -ne $entry.Value) {
+            Write-Host "FAIL: $($entry.Key) - Incorrect target" -ForegroundColor Red
+        }
+        elseif (-not (Test-Path -LiteralPath $entry.Value -PathType Leaf)) {
+            Write-Host "FAIL: $($entry.Key) - Target file does not exist" -ForegroundColor Red
+        }
+        else {
+            Write-Host "PASS: $($entry.Key)" -ForegroundColor Green
+        }
+    }
+}
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Dotfiles Verification ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 # ======================== Cli Utilities With No Config ========================
 # coreutils
 # bat

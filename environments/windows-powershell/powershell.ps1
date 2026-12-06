@@ -1,4 +1,5 @@
 # ========================== Custom Config Locations ==========================
+# powershell config location = $PROFILE
 # wezterm config location = $HOME\.wezterm.lua
 # starship config location = $HOME\.config\starship.toml
 # lsd config location = $HOME\.config\lsd\config.yaml

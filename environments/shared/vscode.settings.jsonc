@@ -8,12 +8,37 @@
   "editor.colorDecorators": false,
   "editor.cursorBlinking": "phase",
   "editor.cursorStyle": "block-outline",
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.detectIndentation": false,
   "editor.fontFamily": "MonoLisa",
   "editor.fontSize": 15,
-  // "editor.formatOnSave": true,
+  // ====================Formatting====================
   "editor.formatOnSave": false,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // Prettier
+  "prettier.requireConfig": false,
+
+  // PowerShell
+  "[powershell]": {
+    "editor.defaultFormatter": "ms-vscode.PowerShell"
+  },
+
+  // Lua
+  "[lua]": {
+    "editor.defaultFormatter": "JohnnyMorganz.stylua"
+  },
+
+  // TOML
+  "[toml]": {
+    "editor.defaultFormatter": "tombi-toml.tombi"
+  },
+
+  // Shell
+  "[shellscript]": {
+    "editor.defaultFormatter": "zovo.zovo-shell-formatter",
+    "editor.formatOnSave": false
+  },
+  // ^^^^^^^^^^^^^^^^^^^^Formatting^^^^^^^^^^^^^^^^^^^^
   "editor.glyphMargin": false,
   "[python]": {
     "editor.glyphMargin": true

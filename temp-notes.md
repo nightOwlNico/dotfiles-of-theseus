@@ -8,6 +8,7 @@ starship config location = $HOME\.config\starship.toml
 lsd config location = $HOME\.config\lsd\config.yaml
 fastfetch config location = $HOME\.config\fastfetch\config.jsonc
 worktrunk config location = $env:APPDATA\worktrunk\config.toml
+vscode config location = $env:APPDATA\Code\User\settings.json
 ^^^^^^^^^^^^^^^^^^^^^^^^^^ Custom Config Locations ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 ======================== Cli Utilities With No Config ========================

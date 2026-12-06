@@ -1,11 +1,14 @@
 # Visual Studio Code
+
 https://github.com/microsoft/vscode
 https://code.visualstudio.com/
 
 ## Installation
+
 https://code.visualstudio.com/download
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
+
 https://code.visualstudio.com/docs/setup/linux
 https://code.visualstudio.com/docs/setup/linux#_debian-and-ubuntu-based-distributions
 
@@ -20,6 +23,7 @@ https://code.visualstudio.com/docs/setup/linux
 -->
 
 ### Windows - PowerShell
+
 https://code.visualstudio.com/docs/setup/windows
 
 ```powershell
@@ -93,7 +97,7 @@ The destination's parent directory must exist before creating
 the symbolic link.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 mkdir --parents "$HOME/.config/Code/User"
@@ -113,7 +117,7 @@ New-Item -ItemType Directory -Path "$env:APPDATA\Code\User" -Force
 New-Item -ItemType SymbolicLink -Path "$env:APPDATA\Code\User\settings.json" -Target "$HOME\dotfiles-of-theseus\environments\shared\vscode.settings.jsonc"
 ```
 
-<!-- 
+<!--
 Both symlinking commands intentionally omit overwrite flags.
 Existing destination files, directories, and symbolic links must not
 be automatically replaced.

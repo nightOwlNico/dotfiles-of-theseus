@@ -184,85 +184,85 @@ AppsFolderIconCache := Map()
 AppsFolderIconCache.CaseSense := false
 
 ClearLogicalAppCache() {
-	LogicalAppIdCache.Clear()
-	LogicalAppNameCache.Clear()
+  LogicalAppIdCache.Clear()
+  LogicalAppNameCache.Clear()
 }
 
 ; Returns a string identifying the logical application a window belongs to, or "" if
 ; the window couldn't be identified at all (e.g. it was destroyed while enumerating).
 ; IDs are only ever compared to each other, never parsed by callers.
 GetLogicalAppId(Window) {
-	if !Window {
-		return ""
-	}
-	if LogicalAppIdCache.Has(Window) {
-		return LogicalAppIdCache[Window]
-	}
-	AppId := ""
-	AppUserModelId := GetWindowAppUserModelId(Window)
-	if (AppUserModelId != "") {
-		; Used verbatim, including any Chrome profile suffix. Chromium derives distinct
-		; AUMIDs per profile, so windows from two Chrome profiles count as two logical
-		; apps -- which is also how the taskbar groups them. Stripping the profile out
-		; would second-guess Windows' own notion of application identity.
-		AppId := "aumid:" AppUserModelId
-	} else {
-		try {
-			ProcessPath := WinGetProcessPath(Window)
-		} catch {
-			; Can fail for windows we aren't allowed to query, or ones that just closed.
-			ProcessPath := ""
-		}
-		if (ProcessPath != "") {
-			; Paths are case-insensitive on Windows, so normalize them for comparison.
-			AppId := "exe:" StrLower(ProcessPath)
-		}
-	}
-	LogicalAppIdCache[Window] := AppId
-	return AppId
+  if !Window {
+    return ""
+  }
+  if LogicalAppIdCache.Has(Window) {
+    return LogicalAppIdCache[Window]
+  }
+  AppId := ""
+  AppUserModelId := GetWindowAppUserModelId(Window)
+  if (AppUserModelId != "") {
+    ; Used verbatim, including any Chrome profile suffix. Chromium derives distinct
+    ; AUMIDs per profile, so windows from two Chrome profiles count as two logical
+    ; apps -- which is also how the taskbar groups them. Stripping the profile out
+    ; would second-guess Windows' own notion of application identity.
+    AppId := "aumid:" AppUserModelId
+  } else {
+    try {
+      ProcessPath := WinGetProcessPath(Window)
+    } catch {
+      ; Can fail for windows we aren't allowed to query, or ones that just closed.
+      ProcessPath := ""
+    }
+    if (ProcessPath != "") {
+      ; Paths are case-insensitive on Windows, so normalize them for comparison.
+      AppId := "exe:" StrLower(ProcessPath)
+    }
+  }
+  LogicalAppIdCache[Window] := AppId
+  return AppId
 }
 
 ; Returns the System.AppUserModel.ID of a top-level window, or "" if it has none.
 GetWindowAppUserModelId(Window) {
-	return GetWindowAppModelProperty(Window, PID_AppUserModel_ID)
+  return GetWindowAppModelProperty(Window, PID_AppUserModel_ID)
 }
 
 ; Same as GetWindowAppUserModelId, but reuses GetLogicalAppId's cache instead of making
 ; another shell call.
 GetCachedWindowAppUserModelId(Window) {
-	AppId := GetLogicalAppId(Window)
-	return SubStr(AppId, 1, 6) = "aumid:" ? SubStr(AppId, 7) : ""
+  AppId := GetLogicalAppId(Window)
+  return SubStr(AppId, 1, 6) = "aumid:" ? SubStr(AppId, 7) : ""
 }
 
 GetWindowAppModelProperty(Window, PropertyId) {
-	return GetWindowShellProperty(Window, PKEY_AppUserModel_FMTID, PropertyId)
+  return GetWindowShellProperty(Window, PKEY_AppUserModel_FMTID, PropertyId)
 }
 
 ; Reads a single string property from a window's property store, using the same API the
 ; taskbar uses. Returns "" if the window has no property store, doesn't set the
 ; property, or sets it to something that isn't a string.
 GetWindowShellProperty(Window, FormatId, PropertyId) {
-	if !Window {
-		return ""
-	}
-	InterfaceId := Buffer(16, 0)
-	if (DllCall("ole32\CLSIDFromString", "wstr", IID_IPropertyStore, "ptr", InterfaceId, "int") != 0) {
-		return ""
-	}
-	PropertyStore := 0
-	try {
-		HResult := DllCall("shell32\SHGetPropertyStoreForWindow", "ptr", Window, "ptr", InterfaceId, "ptr*", &PropertyStore, "int")
-	} catch {
-		; SHGetPropertyStoreForWindow exists on Windows 7 and later, so this shouldn't
-		; happen, but a missing export must not take down the switcher.
-		return ""
-	}
-	if (HResult != 0 || !PropertyStore) {
-		; Common and expected: this fails for elevated windows when we aren't elevated,
-		; and for windows that were destroyed while we were enumerating.
-		return ""
-	}
-	return ReadStringPropertyAndRelease(PropertyStore, FormatId, PropertyId)
+  if !Window {
+    return ""
+  }
+  InterfaceId := Buffer(16, 0)
+  if (DllCall("ole32\CLSIDFromString", "wstr", IID_IPropertyStore, "ptr", InterfaceId, "int") != 0) {
+    return ""
+  }
+  PropertyStore := 0
+  try {
+    HResult := DllCall("shell32\SHGetPropertyStoreForWindow", "ptr", Window, "ptr", InterfaceId, "ptr*", &PropertyStore, "int")
+  } catch {
+    ; SHGetPropertyStoreForWindow exists on Windows 7 and later, so this shouldn't
+    ; happen, but a missing export must not take down the switcher.
+    return ""
+  }
+  if (HResult != 0 || !PropertyStore) {
+    ; Common and expected: this fails for elevated windows when we aren't elevated,
+    ; and for windows that were destroyed while we were enumerating.
+    return ""
+  }
+  return ReadStringPropertyAndRelease(PropertyStore, FormatId, PropertyId)
 }
 
 ; Same, for a file: reads properties from one property store, returning the first non-empty
@@ -274,72 +274,72 @@ GetWindowShellProperty(Window, FormatId, PropertyId) {
 ; an AUMID. So properties that are alternatives to one another are read in a single call
 ; rather than one call each.
 GetFirstFileShellProperty(Path, FormatId, PropertyIds*) {
-	if (Path = "") {
-		return ""
-	}
-	InterfaceId := Buffer(16, 0)
-	if (DllCall("ole32\CLSIDFromString", "wstr", IID_IPropertyStore, "ptr", InterfaceId, "int") != 0) {
-		return ""
-	}
-	PropertyStore := 0
-	try {
-		HResult := DllCall("shell32\SHGetPropertyStoreFromParsingName", "wstr", Path, "ptr", 0, "uint", GPS_DEFAULT, "ptr", InterfaceId, "ptr*", &PropertyStore, "int")
-	} catch {
-		return ""
-	}
-	if (HResult != 0 || !PropertyStore) {
-		return ""
-	}
-	try {
-		for PropertyId in PropertyIds {
-			Value := ReadStringProperty(PropertyStore, FormatId, PropertyId)
-			if (Value != "") {
-				return Value
-			}
-		}
-	} finally {
-		ObjRelease(PropertyStore)
-	}
-	return ""
+  if (Path = "") {
+    return ""
+  }
+  InterfaceId := Buffer(16, 0)
+  if (DllCall("ole32\CLSIDFromString", "wstr", IID_IPropertyStore, "ptr", InterfaceId, "int") != 0) {
+    return ""
+  }
+  PropertyStore := 0
+  try {
+    HResult := DllCall("shell32\SHGetPropertyStoreFromParsingName", "wstr", Path, "ptr", 0, "uint", GPS_DEFAULT, "ptr", InterfaceId, "ptr*", &PropertyStore, "int")
+  } catch {
+    return ""
+  }
+  if (HResult != 0 || !PropertyStore) {
+    return ""
+  }
+  try {
+    for PropertyId in PropertyIds {
+      Value := ReadStringProperty(PropertyStore, FormatId, PropertyId)
+      if (Value != "") {
+        return Value
+      }
+    }
+  } finally {
+    ObjRelease(PropertyStore)
+  }
+  return ""
 }
 
 ; Takes ownership of PropertyStore: releases it before returning, however it returns.
 ReadStringPropertyAndRelease(PropertyStore, FormatId, PropertyId) {
-	try {
-		return ReadStringProperty(PropertyStore, FormatId, PropertyId)
-	} finally {
-		ObjRelease(PropertyStore)
-	}
+  try {
+    return ReadStringProperty(PropertyStore, FormatId, PropertyId)
+  } finally {
+    ObjRelease(PropertyStore)
+  }
 }
 
 ; Leaves PropertyStore alone -- the caller owns it.
 ReadStringProperty(PropertyStore, FormatId, PropertyId) {
-	PropVariant := Buffer(PROPVARIANT_SIZE, 0)
-	Value := ""
-	try {
-		PropertyKey := Buffer(20, 0) ; struct PROPERTYKEY { GUID fmtid; DWORD pid; }
-		if (DllCall("ole32\CLSIDFromString", "wstr", FormatId, "ptr", PropertyKey, "int") = 0) {
-			NumPut("uint", PropertyId, PropertyKey, 16)
-			; Asking for an "int" return rather than the default HRESULT return type makes
-			; a failure a value to check instead of an exception to unwind.
-			if (ComCall(IPropertyStore_GetValue, PropertyStore, "ptr", PropertyKey, "ptr", PropVariant, "int") = 0) {
-				VariantType := NumGet(PropVariant, 0, "ushort")
-				if (VariantType = VT_LPWSTR || VariantType = VT_BSTR) {
-					StringPointer := NumGet(PropVariant, PROPVARIANT_VALUE_OFFSET, "ptr")
-					if StringPointer {
-						Value := StrGet(StringPointer, "UTF-16")
-					}
-				}
-			}
-		}
-	} catch {
-		Value := ""
-	} finally {
-		; PropVariantClear is safe on a zeroed PROPVARIANT (VT_EMPTY), so it's correct to
-		; call unconditionally, including when GetValue failed.
-		DllCall("ole32\PropVariantClear", "ptr", PropVariant)
-	}
-	return Value
+  PropVariant := Buffer(PROPVARIANT_SIZE, 0)
+  Value := ""
+  try {
+    PropertyKey := Buffer(20, 0) ; struct PROPERTYKEY { GUID fmtid; DWORD pid; }
+    if (DllCall("ole32\CLSIDFromString", "wstr", FormatId, "ptr", PropertyKey, "int") = 0) {
+      NumPut("uint", PropertyId, PropertyKey, 16)
+      ; Asking for an "int" return rather than the default HRESULT return type makes
+      ; a failure a value to check instead of an exception to unwind.
+      if (ComCall(IPropertyStore_GetValue, PropertyStore, "ptr", PropertyKey, "ptr", PropVariant, "int") = 0) {
+        VariantType := NumGet(PropVariant, 0, "ushort")
+        if (VariantType = VT_LPWSTR || VariantType = VT_BSTR) {
+          StringPointer := NumGet(PropVariant, PROPVARIANT_VALUE_OFFSET, "ptr")
+          if StringPointer {
+            Value := StrGet(StringPointer, "UTF-16")
+          }
+        }
+      }
+    }
+  } catch {
+    Value := ""
+  } finally {
+    ; PropVariantClear is safe on a zeroed PROPVARIANT (VT_EMPTY), so it's correct to
+    ; call unconditionally, including when GetValue failed.
+    DllCall("ole32\PropVariantClear", "ptr", PropVariant)
+  }
+  return Value
 }
 
 ;--------------------------------------------------------
@@ -365,95 +365,95 @@ ShortcutIndexBuildTickCount := 0
 
 ; Builds the index up front, so an interactive switcher invocation doesn't have to.
 PrimeAppShortcutIndex() {
-	if !ShortcutIndexByAppUserModelId {
-		BuildAppShortcutIndex()
-	}
+  if !ShortcutIndexByAppUserModelId {
+    BuildAppShortcutIndex()
+  }
 }
 
 ; Returns { Name, Path } for the shortcut advertising this AUMID, or 0.
 FindShortcutForAppUserModelId(AppUserModelId) {
-	static RescanIntervalMs := 300000 ; 5 minutes
-	if (AppUserModelId = "") {
-		return 0
-	}
-	global ShortcutIndexBuildTickCount
-	if !ShortcutIndexByAppUserModelId {
-		; Cold start only, and `PrimeAppShortcutIndex` normally gets here first. Paid
-		; inline because the alternative is a first switcher with no PWA names in it.
-		BuildAppShortcutIndex()
-	}
-	; Read the index once. A rebuild replaces the whole Map, and now that rebuilds happen
-	; on a timer thread rather than this one, `Has` and `[...]` against the global could
-	; otherwise land on either side of the swap.
-	Index := ShortcutIndexByAppUserModelId
-	if Index.Has(AppUserModelId) {
-		return Index[AppUserModelId]
-	}
-	; A shortcut may have appeared since the index was built, e.g. by installing a new PWA.
-	; Rebuild for that case, rate limited, since scanning isn't cheap -- and *off* this
-	; thread, because "isn't cheap" means about a second, and this runs on the interactive
-	; Alt+Tab path with the panel not yet on screen. An AUMID that matches no shortcut is
-	; the ordinary case for packaged apps, so before this the first Alt+Tab after any five
-	; minute lull paid for a full rescan.
-	;
-	; The cost of deferring is that a newly installed app is named on the *next* Alt+Tab
-	; rather than this one, which is a better trade than a one second stall every time.
-	; (The A_TickCount comparison also handles its ~49 day wraparound.)
-	Age := A_TickCount - ShortcutIndexBuildTickCount
-	if (Age > RescanIntervalMs || Age < 0) {
-		; Claim the interval up front, so a switcher listing several unrecognized AUMIDs
-		; schedules one rescan rather than one per app. `BuildAppShortcutIndex` sets it
-		; again when it finishes.
-		;
-		; A negative period is only "after 1 ms" -- what keeps the scan off this thread is
-		; the `Thread "NoTimers"` in app-switcher.ahk's Alt+Tab handler, which holds every
-		; timer back until the keypress is over. Without that, this fires mid-loop and the
-		; stall is merely relocated.
-		ShortcutIndexBuildTickCount := A_TickCount
-		SetTimer(BuildAppShortcutIndex, -1)
-	}
-	return 0
+  static RescanIntervalMs := 300000 ; 5 minutes
+  if (AppUserModelId = "") {
+    return 0
+  }
+  global ShortcutIndexBuildTickCount
+  if !ShortcutIndexByAppUserModelId {
+    ; Cold start only, and `PrimeAppShortcutIndex` normally gets here first. Paid
+    ; inline because the alternative is a first switcher with no PWA names in it.
+    BuildAppShortcutIndex()
+  }
+  ; Read the index once. A rebuild replaces the whole Map, and now that rebuilds happen
+  ; on a timer thread rather than this one, `Has` and `[...]` against the global could
+  ; otherwise land on either side of the swap.
+  Index := ShortcutIndexByAppUserModelId
+  if Index.Has(AppUserModelId) {
+    return Index[AppUserModelId]
+  }
+  ; A shortcut may have appeared since the index was built, e.g. by installing a new PWA.
+  ; Rebuild for that case, rate limited, since scanning isn't cheap -- and *off* this
+  ; thread, because "isn't cheap" means about a second, and this runs on the interactive
+  ; Alt+Tab path with the panel not yet on screen. An AUMID that matches no shortcut is
+  ; the ordinary case for packaged apps, so before this the first Alt+Tab after any five
+  ; minute lull paid for a full rescan.
+  ;
+  ; The cost of deferring is that a newly installed app is named on the *next* Alt+Tab
+  ; rather than this one, which is a better trade than a one second stall every time.
+  ; (The A_TickCount comparison also handles its ~49 day wraparound.)
+  Age := A_TickCount - ShortcutIndexBuildTickCount
+  if (Age > RescanIntervalMs || Age < 0) {
+    ; Claim the interval up front, so a switcher listing several unrecognized AUMIDs
+    ; schedules one rescan rather than one per app. `BuildAppShortcutIndex` sets it
+    ; again when it finishes.
+    ;
+    ; A negative period is only "after 1 ms" -- what keeps the scan off this thread is
+    ; the `Thread "NoTimers"` in app-switcher.ahk's Alt+Tab handler, which holds every
+    ; timer back until the keypress is over. Without that, this fires mid-loop and the
+    ; stall is merely relocated.
+    ShortcutIndexBuildTickCount := A_TickCount
+    SetTimer(BuildAppShortcutIndex, -1)
+  }
+  return 0
 }
 
 BuildAppShortcutIndex() {
-	global ShortcutIndexByAppUserModelId, ShortcutIndexBuildTickCount
-	Index := Map()
-	Index.CaseSense := false ; AUMIDs are compared case-insensitively by the shell
-	for Folder in AppShortcutSearchFolders() {
-		if (Folder = "" || !DirExist(Folder)) {
-			continue
-		}
-		Loop Files Folder "\*.lnk", "FR" {
-			AppUserModelId := GetFirstFileShellProperty(A_LoopFileFullPath, PKEY_AppUserModel_FMTID, PID_AppUserModel_ID)
-			if (AppUserModelId = "" || Index.Has(AppUserModelId)) {
-				; First shortcut found for an AUMID wins; the search folders are ordered
-				; most-specific-first so that a pinned shortcut beats a Start Menu one.
-				continue
-			}
-			SplitPath(A_LoopFileFullPath, , , , &NameWithoutExtension)
-			Index[AppUserModelId] := {
-				Name: NormalizeAppDisplayName(NameWithoutExtension),
-				Path: A_LoopFileFullPath,
-			}
-		}
-	}
-	ShortcutIndexByAppUserModelId := Index
-	ShortcutIndexBuildTickCount := A_TickCount
+  global ShortcutIndexByAppUserModelId, ShortcutIndexBuildTickCount
+  Index := Map()
+  Index.CaseSense := false ; AUMIDs are compared case-insensitively by the shell
+  for Folder in AppShortcutSearchFolders() {
+    if (Folder = "" || !DirExist(Folder)) {
+      continue
+    }
+    Loop Files Folder "\*.lnk", "FR" {
+      AppUserModelId := GetFirstFileShellProperty(A_LoopFileFullPath, PKEY_AppUserModel_FMTID, PID_AppUserModel_ID)
+      if (AppUserModelId = "" || Index.Has(AppUserModelId)) {
+        ; First shortcut found for an AUMID wins; the search folders are ordered
+        ; most-specific-first so that a pinned shortcut beats a Start Menu one.
+        continue
+      }
+      SplitPath(A_LoopFileFullPath, , , , &NameWithoutExtension)
+      Index[AppUserModelId] := {
+        Name: NormalizeAppDisplayName(NameWithoutExtension),
+        Path: A_LoopFileFullPath,
+      }
+    }
+  }
+  ShortcutIndexByAppUserModelId := Index
+  ShortcutIndexBuildTickCount := A_TickCount
 }
 
 AppShortcutSearchFolders() {
-	QuickLaunch := A_AppData "\Microsoft\Internet Explorer\Quick Launch\User Pinned"
-	return [
-		; Pinned taskbar buttons, and the shortcuts Windows generates automatically for
-		; windows it sees with an AUMID. These are the most likely to be named the way
-		; the user sees the app named.
-		QuickLaunch "\TaskBar",
-		QuickLaunch "\ImplicitAppShortcuts",
-		; The Start Menu, which is where installers and Chrome/Edge put app shortcuts
-		; (Chrome PWAs land in "Programs\Chrome Apps").
-		A_StartMenu,
-		A_StartMenuCommon,
-	]
+  QuickLaunch := A_AppData "\Microsoft\Internet Explorer\Quick Launch\User Pinned"
+  return [
+    ; Pinned taskbar buttons, and the shortcuts Windows generates automatically for
+    ; windows it sees with an AUMID. These are the most likely to be named the way
+    ; the user sees the app named.
+    QuickLaunch "\TaskBar",
+    QuickLaunch "\ImplicitAppShortcuts",
+    ; The Start Menu, which is where installers and Chrome/Edge put app shortcuts
+    ; (Chrome PWAs land in "Programs\Chrome Apps").
+    A_StartMenu,
+    A_StartMenuCommon,
+  ]
 }
 
 ; Windows uniquifies names by appending " (1)", " (2)" and so on when two would otherwise
@@ -461,10 +461,10 @@ AppShortcutSearchFolders() {
 ; be called "Google Chat (1).lnk", and the same app's AppsFolder entry is likewise named
 ; "Google Chat (1)" (measured). Drop that suffix so the switcher shows "Google Chat".
 NormalizeAppDisplayName(Name) {
-	if RegExMatch(Name, "^(.*\S)\s+\(\d+\)$", &Match) {
-		return Match[1]
-	}
-	return Name
+  if RegExMatch(Name, "^(.*\S)\s+\(\d+\)$", &Match) {
+    return Match[1]
+  }
+  return Name
 }
 
 ;--------------------------------------------------------
@@ -486,111 +486,111 @@ APPS_FOLDER_ICON_SIZE := 32
 
 ; Returns the name the shell gives an AUMID in the AppsFolder, or "".
 GetAppsFolderDisplayName(AppUserModelId) {
-	if (AppUserModelId = "") {
-		return ""
-	}
-	if AppsFolderNameCache.Has(AppUserModelId) {
-		return AppsFolderNameCache[AppUserModelId]
-	}
-	Name := ""
-	ShellItem := BindAppsFolderItem(AppUserModelId, IID_IShellItem)
-	if ShellItem {
-		try {
-			StringPointer := 0
-			if (ComCall(IShellItem_GetDisplayName, ShellItem, "uint", SIGDN_NORMALDISPLAY, "ptr*", &StringPointer, "int") = 0 && StringPointer) {
-				Name := NormalizeAppDisplayName(StrGet(StringPointer, "UTF-16"))
-				DllCall("ole32\CoTaskMemFree", "ptr", StringPointer)
-			}
-		} catch {
-			Name := ""
-		} finally {
-			ObjRelease(ShellItem)
-		}
-	}
-	AppsFolderNameCache[AppUserModelId] := Name
-	return Name
+  if (AppUserModelId = "") {
+    return ""
+  }
+  if AppsFolderNameCache.Has(AppUserModelId) {
+    return AppsFolderNameCache[AppUserModelId]
+  }
+  Name := ""
+  ShellItem := BindAppsFolderItem(AppUserModelId, IID_IShellItem)
+  if ShellItem {
+    try {
+      StringPointer := 0
+      if (ComCall(IShellItem_GetDisplayName, ShellItem, "uint", SIGDN_NORMALDISPLAY, "ptr*", &StringPointer, "int") = 0 && StringPointer) {
+        Name := NormalizeAppDisplayName(StrGet(StringPointer, "UTF-16"))
+        DllCall("ole32\CoTaskMemFree", "ptr", StringPointer)
+      }
+    } catch {
+      Name := ""
+    } finally {
+      ObjRelease(ShellItem)
+    }
+  }
+  AppsFolderNameCache[AppUserModelId] := Name
+  return Name
 }
 
 ; Returns an HICON for an AUMID's AppsFolder entry, or 0. The handle is ours, and is cached
 ; rather than destroyed, so that repeatedly opening the switcher can't leak one.
 GetAppsFolderIconHandle(AppUserModelId) {
-	if (AppUserModelId = "") {
-		return 0
-	}
-	if AppsFolderIconCache.Has(AppUserModelId) {
-		return AppsFolderIconCache[AppUserModelId]
-	}
-	IconHandle := 0
-	ImageFactory := BindAppsFolderItem(AppUserModelId, IID_IShellItemImageFactory)
-	if ImageFactory {
-		try {
-			Bitmap := 0
-			; GetImage takes its SIZE *by value*, and an 8-byte struct is passed the same way
-			; a 64-bit integer is on both architectures, so packing the two LONGs into one is
-			; the whole of the marshalling.
-			PackedSize := (APPS_FOLDER_ICON_SIZE << 32) | APPS_FOLDER_ICON_SIZE
-			if (ComCall(IShellItemImageFactory_GetImage, ImageFactory, "int64", PackedSize, "uint", SIIGBF_ICONONLY, "ptr*", &Bitmap, "int") = 0 && Bitmap) {
-				IconHandle := IconFromBitmap(Bitmap)
-				DllCall("gdi32\DeleteObject", "ptr", Bitmap)
-			}
-		} catch {
-			IconHandle := 0
-		} finally {
-			ObjRelease(ImageFactory)
-		}
-	}
-	AppsFolderIconCache[AppUserModelId] := IconHandle
-	return IconHandle
+  if (AppUserModelId = "") {
+    return 0
+  }
+  if AppsFolderIconCache.Has(AppUserModelId) {
+    return AppsFolderIconCache[AppUserModelId]
+  }
+  IconHandle := 0
+  ImageFactory := BindAppsFolderItem(AppUserModelId, IID_IShellItemImageFactory)
+  if ImageFactory {
+    try {
+      Bitmap := 0
+      ; GetImage takes its SIZE *by value*, and an 8-byte struct is passed the same way
+      ; a 64-bit integer is on both architectures, so packing the two LONGs into one is
+      ; the whole of the marshalling.
+      PackedSize := (APPS_FOLDER_ICON_SIZE << 32) | APPS_FOLDER_ICON_SIZE
+      if (ComCall(IShellItemImageFactory_GetImage, ImageFactory, "int64", PackedSize, "uint", SIIGBF_ICONONLY, "ptr*", &Bitmap, "int") = 0 && Bitmap) {
+        IconHandle := IconFromBitmap(Bitmap)
+        DllCall("gdi32\DeleteObject", "ptr", Bitmap)
+      }
+    } catch {
+      IconHandle := 0
+    } finally {
+      ObjRelease(ImageFactory)
+    }
+  }
+  AppsFolderIconCache[AppUserModelId] := IconHandle
+  return IconHandle
 }
 
 ; Binds one AppsFolder entry to the requested interface, or returns 0.
 BindAppsFolderItem(AppUserModelId, InterfaceId) {
-	InterfaceGuid := Buffer(16, 0)
-	if (DllCall("ole32\CLSIDFromString", "wstr", InterfaceId, "ptr", InterfaceGuid, "int") != 0) {
-		return 0
-	}
-	ShellItem := 0
-	try {
-		; Asking for an "int" return rather than the default HRESULT return type makes the
-		; common failure -- an AUMID that names no installed application -- a value to check
-		; instead of an exception to unwind.
-		HResult := DllCall("shell32\SHCreateItemFromParsingName", "wstr", "shell:AppsFolder\" AppUserModelId, "ptr", 0, "ptr", InterfaceGuid, "ptr*", &ShellItem, "int")
-	} catch {
-		return 0
-	}
-	return (HResult = 0) ? ShellItem : 0
+  InterfaceGuid := Buffer(16, 0)
+  if (DllCall("ole32\CLSIDFromString", "wstr", InterfaceId, "ptr", InterfaceGuid, "int") != 0) {
+    return 0
+  }
+  ShellItem := 0
+  try {
+    ; Asking for an "int" return rather than the default HRESULT return type makes the
+    ; common failure -- an AUMID that names no installed application -- a value to check
+    ; instead of an exception to unwind.
+    HResult := DllCall("shell32\SHCreateItemFromParsingName", "wstr", "shell:AppsFolder\" AppUserModelId, "ptr", 0, "ptr", InterfaceGuid, "ptr*", &ShellItem, "int")
+  } catch {
+    return 0
+  }
+  return (HResult = 0) ? ShellItem : 0
 }
 
 ; Converts an HBITMAP into an HICON, so that the AppsFolder tier hands back the same kind of
 ; handle as every other tier and the panel's picture controls don't have to care where an
 ; icon came from. Returns 0 on failure. The bitmap stays the caller's to delete.
 IconFromBitmap(Bitmap) {
-	; BITMAP { LONG bmType; LONG bmWidth; LONG bmHeight; LONG bmWidthBytes;
-	;          WORD bmPlanes; WORD bmBitsPixel; LPVOID bmBits; }
-	BitmapInfo := Buffer(A_PtrSize = 8 ? 32 : 24, 0)
-	if !DllCall("gdi32\GetObjectW", "ptr", Bitmap, "int", BitmapInfo.Size, "ptr", BitmapInfo) {
-		return 0
-	}
-	Width := NumGet(BitmapInfo, 4, "int")
-	Height := NumGet(BitmapInfo, 8, "int")
-	; CreateIconIndirect wants a mask even for a bitmap that carries its own alpha channel.
-	; A freshly created monochrome bitmap is all zeroes, which means "opaque everywhere" and
-	; leaves the alpha to do the work.
-	Mask := DllCall("gdi32\CreateBitmap", "int", Width, "int", Height, "uint", 1, "uint", 1, "ptr", 0, "ptr")
-	if !Mask {
-		return 0
-	}
-	; ICONINFO { BOOL fIcon; DWORD xHotspot; DWORD yHotspot; HBITMAP hbmMask; HBITMAP hbmColor; }
-	; The two handles are pointer-aligned, so on 64-bit they sit past four bytes of padding.
-	IconInfo := Buffer(A_PtrSize = 8 ? 32 : 20, 0)
-	NumPut("int", 1, IconInfo, 0)
-	NumPut("ptr", Mask, IconInfo, A_PtrSize = 8 ? 16 : 12)
-	NumPut("ptr", Bitmap, IconInfo, A_PtrSize = 8 ? 24 : 16)
-	; CreateIconIndirect copies both bitmaps rather than taking ownership of them, so the mask
-	; is ours to delete as soon as it returns.
-	IconHandle := DllCall("user32\CreateIconIndirect", "ptr", IconInfo, "ptr")
-	DllCall("gdi32\DeleteObject", "ptr", Mask)
-	return IconHandle
+  ; BITMAP { LONG bmType; LONG bmWidth; LONG bmHeight; LONG bmWidthBytes;
+  ;          WORD bmPlanes; WORD bmBitsPixel; LPVOID bmBits; }
+  BitmapInfo := Buffer(A_PtrSize = 8 ? 32 : 24, 0)
+  if !DllCall("gdi32\GetObjectW", "ptr", Bitmap, "int", BitmapInfo.Size, "ptr", BitmapInfo) {
+    return 0
+  }
+  Width := NumGet(BitmapInfo, 4, "int")
+  Height := NumGet(BitmapInfo, 8, "int")
+  ; CreateIconIndirect wants a mask even for a bitmap that carries its own alpha channel.
+  ; A freshly created monochrome bitmap is all zeroes, which means "opaque everywhere" and
+  ; leaves the alpha to do the work.
+  Mask := DllCall("gdi32\CreateBitmap", "int", Width, "int", Height, "uint", 1, "uint", 1, "ptr", 0, "ptr")
+  if !Mask {
+    return 0
+  }
+  ; ICONINFO { BOOL fIcon; DWORD xHotspot; DWORD yHotspot; HBITMAP hbmMask; HBITMAP hbmColor; }
+  ; The two handles are pointer-aligned, so on 64-bit they sit past four bytes of padding.
+  IconInfo := Buffer(A_PtrSize = 8 ? 32 : 20, 0)
+  NumPut("int", 1, IconInfo, 0)
+  NumPut("ptr", Mask, IconInfo, A_PtrSize = 8 ? 16 : 12)
+  NumPut("ptr", Bitmap, IconInfo, A_PtrSize = 8 ? 24 : 16)
+  ; CreateIconIndirect copies both bitmaps rather than taking ownership of them, so the mask
+  ; is ours to delete as soon as it returns.
+  IconHandle := DllCall("user32\CreateIconIndirect", "ptr", IconInfo, "ptr")
+  DllCall("gdi32\DeleteObject", "ptr", Mask)
+  return IconHandle
 }
 
 ;--------------------------------------------------------
@@ -615,51 +615,51 @@ IconFromBitmap(Bitmap) {
 ; Gmail - Google Chrome"), not the app. The title is only reached when there's no
 ; version info to read.
 GetLogicalAppDisplayName(Window) {
-	if !Window {
-		return ""
-	}
-	if LogicalAppNameCache.Has(Window) {
-		return LogicalAppNameCache[Window]
-	}
+  if !Window {
+    return ""
+  }
+  if LogicalAppNameCache.Has(Window) {
+    return LogicalAppNameCache[Window]
+  }
 
-	Name := ResolveIndirectString(GetWindowAppModelProperty(Window, PID_AppUserModel_RelaunchDisplayNameResource))
+  Name := ResolveIndirectString(GetWindowAppModelProperty(Window, PID_AppUserModel_RelaunchDisplayNameResource))
 
-	if (Name = "") {
-		Shortcut := FindShortcutForAppUserModelId(GetCachedWindowAppUserModelId(Window))
-		if Shortcut {
-			Name := Shortcut.Name
-		}
-	}
+  if (Name = "") {
+    Shortcut := FindShortcutForAppUserModelId(GetCachedWindowAppUserModelId(Window))
+    if Shortcut {
+      Name := Shortcut.Name
+    }
+  }
 
-	if (Name = "") {
-		Name := GetAppsFolderDisplayName(GetCachedWindowAppUserModelId(Window))
-	}
+  if (Name = "") {
+    Name := GetAppsFolderDisplayName(GetCachedWindowAppUserModelId(Window))
+  }
 
-	ProcessPath := ""
-	try {
-		ProcessPath := WinGetProcessPath(Window)
-	} catch {
-	}
+  ProcessPath := ""
+  try {
+    ProcessPath := WinGetProcessPath(Window)
+  } catch {
+  }
 
-	if (Name = "" && ProcessPath != "") {
-		Name := GetExecutableDisplayName(ProcessPath)
-	}
+  if (Name = "" && ProcessPath != "") {
+    Name := GetExecutableDisplayName(ProcessPath)
+  }
 
-	if (Name = "") {
-		try {
-			Name := WinGetTitle(Window)
-		} catch {
-		}
-	}
+  if (Name = "") {
+    try {
+      Name := WinGetTitle(Window)
+    } catch {
+    }
+  }
 
-	if (Name = "" && ProcessPath != "") {
-		; Without the extension: this is a name to show a person, not a path.
-		SplitPath(ProcessPath, , , , &FileNameWithoutExtension)
-		Name := FileNameWithoutExtension
-	}
+  if (Name = "" && ProcessPath != "") {
+    ; Without the extension: this is a name to show a person, not a path.
+    SplitPath(ProcessPath, , , , &FileNameWithoutExtension)
+    Name := FileNameWithoutExtension
+  }
 
-	LogicalAppNameCache[Window] := Name
-	return Name
+  LogicalAppNameCache[Window] := Name
+  return Name
 }
 
 ; The executable's own idea of its name, from the version resource that the shell exposes as
@@ -676,16 +676,16 @@ GetLogicalAppDisplayName(Window) {
 ; than the application ("*Notes.txt - Notepad"). A bare "Notepad" is what the switcher wants,
 ; and an executable whose description is its own file name has told us nothing else useful.
 GetExecutableDisplayName(ProcessPath) {
-	if ExecutableDisplayNameCache.Has(ProcessPath) {
-		return ExecutableDisplayNameCache[ProcessPath]
-	}
-	Name := GetFirstFileShellProperty(ProcessPath, PKEY_Version_FMTID, PID_FileDescription, PID_ProductName)
-	SplitPath(ProcessPath, &FileName, , , &FileNameWithoutExtension)
-	if (Name = FileName) {
-		Name := FileNameWithoutExtension
-	}
-	ExecutableDisplayNameCache[ProcessPath] := Name
-	return Name
+  if ExecutableDisplayNameCache.Has(ProcessPath) {
+    return ExecutableDisplayNameCache[ProcessPath]
+  }
+  Name := GetFirstFileShellProperty(ProcessPath, PKEY_Version_FMTID, PID_FileDescription, PID_ProductName)
+  SplitPath(ProcessPath, &FileName, , , &FileNameWithoutExtension)
+  if (Name = FileName) {
+    Name := FileNameWithoutExtension
+  }
+  ExecutableDisplayNameCache[ProcessPath] := Name
+  return Name
 }
 
 ; Returns an HICON for the logical application a window belongs to, or 0.
@@ -705,77 +705,77 @@ GetExecutableDisplayName(ProcessPath) {
 ; switcher can't leak handles. Icons from step 4 belong to the other application and
 ; must not be destroyed.
 GetLogicalAppIconHandle(Window) {
-	if !Window {
-		return 0
-	}
+  if !Window {
+    return 0
+  }
 
-	IconHandle := LoadIconFromResourceString(ResolveIndirectString(GetWindowAppModelProperty(Window, PID_AppUserModel_RelaunchIconResource)))
-	if IconHandle {
-		return IconHandle
-	}
+  IconHandle := LoadIconFromResourceString(ResolveIndirectString(GetWindowAppModelProperty(Window, PID_AppUserModel_RelaunchIconResource)))
+  if IconHandle {
+    return IconHandle
+  }
 
-	Shortcut := FindShortcutForAppUserModelId(GetCachedWindowAppUserModelId(Window))
-	if Shortcut {
-		IconHandle := GetShortcutIconHandle(Shortcut.Path)
-		if IconHandle {
-			return IconHandle
-		}
-	}
+  Shortcut := FindShortcutForAppUserModelId(GetCachedWindowAppUserModelId(Window))
+  if Shortcut {
+    IconHandle := GetShortcutIconHandle(Shortcut.Path)
+    if IconHandle {
+      return IconHandle
+    }
+  }
 
-	IconHandle := GetAppsFolderIconHandle(GetCachedWindowAppUserModelId(Window))
-	if IconHandle {
-		return IconHandle
-	}
+  IconHandle := GetAppsFolderIconHandle(GetCachedWindowAppUserModelId(Window))
+  if IconHandle {
+    return IconHandle
+  }
 
-	IconHandle := GetWindowIconHandle(Window)
-	if IconHandle {
-		return IconHandle
-	}
+  IconHandle := GetWindowIconHandle(Window)
+  if IconHandle {
+    return IconHandle
+  }
 
-	try {
-		ProcessPath := WinGetProcessPath(Window)
-	} catch {
-		return 0
-	}
-	if (ProcessPath = "") {
-		return 0
-	}
-	return LoadIconFromResourceString(ProcessPath ",0")
+  try {
+    ProcessPath := WinGetProcessPath(Window)
+  } catch {
+    return 0
+  }
+  if (ProcessPath = "") {
+    return 0
+  }
+  return LoadIconFromResourceString(ProcessPath ",0")
 }
 
 ; Cached by path, so a rebuilt shortcut index reuses icons rather than orphaning them.
 ; A cached 0 means "tried, and there is none", which is worth remembering too.
 GetShortcutIconHandle(ShortcutPath) {
-	if ShortcutIconCache.Has(ShortcutPath) {
-		return ShortcutIconCache[ShortcutPath]
-	}
-	IconHandle := LoadIconFromShortcut(ShortcutPath)
-	ShortcutIconCache[ShortcutPath] := IconHandle
-	return IconHandle
+  if ShortcutIconCache.Has(ShortcutPath) {
+    return ShortcutIconCache[ShortcutPath]
+  }
+  IconHandle := LoadIconFromShortcut(ShortcutPath)
+  ShortcutIconCache[ShortcutPath] := IconHandle
+  return IconHandle
 }
 
 LoadIconFromShortcut(ShortcutPath) {
-	IconFile := ""
-	IconNumber := 0
-	Target := ""
-	try {
-		FileGetShortcut(ShortcutPath, &Target, , , , &IconFile, &IconNumber)
-	} catch {
-		return 0
-	}
-	if (IconFile != "") {
-		; FileGetShortcut reports a 1-based icon number, while ExtractIconEx takes a
-		; 0-based index.
-		IconIndex := (IsInteger(IconNumber) && IconNumber > 0) ? IconNumber - 1 : 0
-		IconHandle := LoadIconFromResourceString(ExpandEnvironmentStrings(IconFile) "," IconIndex)
-		if IconHandle {
-			return IconHandle
-		}
-	}
-	if (Target != "") {
-		return LoadIconFromResourceString(ExpandEnvironmentStrings(Target) ",0")
-	}
-	return 0
+  IconFile := ""
+  IconNumber := 0
+  Target := ""
+  try {
+    FileGetShortcut(ShortcutPath, &Target, , , , &IconFile, &IconNumber)
+  } catch {
+    return 0
+  }
+  if (IconFile != "") {
+    ; FileGetShortcut reports a 1-based icon number, while ExtractIconEx takes a
+    ; 0-based index.
+    IconIndex := (IsInteger(IconNumber) && IconNumber > 0) ? IconNumber - 1 : 0
+    IconHandle := LoadIconFromResourceString(ExpandEnvironmentStrings(IconFile) "," IconIndex)
+    if IconHandle {
+      return IconHandle
+    }
+  }
+  if (Target != "") {
+    return LoadIconFromResourceString(ExpandEnvironmentStrings(Target) ",0")
+  }
+  return 0
 }
 
 ; Resolves the "@path,-resourceId" form that app model resource properties may use.
@@ -783,65 +783,65 @@ LoadIconFromShortcut(ShortcutPath) {
 ; resolved, so that callers fall through to the next item in their hierarchy rather
 ; than displaying something like "@C:\Program Files\...\chrome.dll,-12345".
 ResolveIndirectString(Source) {
-	static MaxCharacters := 1024
-	if (Source = "") {
-		return ""
-	}
-	if (SubStr(Source, 1, 1) != "@") {
-		return Source
-	}
-	; One character of slack beyond what the API is allowed to write, and zero filled, so
-	; that the result is null-terminated no matter what the API does.
-	OutputBuffer := Buffer((MaxCharacters + 1) * 2, 0)
-	try {
-		if (DllCall("shlwapi\SHLoadIndirectString", "wstr", Source, "ptr", OutputBuffer, "uint", MaxCharacters, "ptr", 0, "int") = 0) {
-			return StrGet(OutputBuffer, "UTF-16")
-		}
-	} catch {
-	}
-	return ""
+  static MaxCharacters := 1024
+  if (Source = "") {
+    return ""
+  }
+  if (SubStr(Source, 1, 1) != "@") {
+    return Source
+  }
+  ; One character of slack beyond what the API is allowed to write, and zero filled, so
+  ; that the result is null-terminated no matter what the API does.
+  OutputBuffer := Buffer((MaxCharacters + 1) * 2, 0)
+  try {
+    if (DllCall("shlwapi\SHLoadIndirectString", "wstr", Source, "ptr", OutputBuffer, "uint", MaxCharacters, "ptr", 0, "int") = 0) {
+      return StrGet(OutputBuffer, "UTF-16")
+    }
+  } catch {
+  }
+  return ""
 }
 
 ; Loads an icon from a "<path>,<index>" resource string, as stored in
 ; System.AppUserModel.RelaunchIconResource. A negative index is a resource ID rather
 ; than an index, which ExtractIconEx handles natively.
 LoadIconFromResourceString(Resource) {
-	if (Resource = "") {
-		return 0
-	}
-	if LogicalAppIconCache.Has(Resource) {
-		return LogicalAppIconCache[Resource]
-	}
+  if (Resource = "") {
+    return 0
+  }
+  if LogicalAppIconCache.Has(Resource) {
+    return LogicalAppIconCache[Resource]
+  }
 
-	; Split on the *last* comma, since paths may (very rarely) contain one.
-	CommaPosition := InStr(Resource, ",", , -1)
-	if CommaPosition {
-		Path := SubStr(Resource, 1, CommaPosition - 1)
-		Index := Trim(SubStr(Resource, CommaPosition + 1))
-	} else {
-		Path := Resource
-		Index := 0
-	}
-	Path := Trim(Trim(Path), '"')
-	if !IsInteger(Index) {
-		Index := 0
-	}
+  ; Split on the *last* comma, since paths may (very rarely) contain one.
+  CommaPosition := InStr(Resource, ",", , -1)
+  if CommaPosition {
+    Path := SubStr(Resource, 1, CommaPosition - 1)
+    Index := Trim(SubStr(Resource, CommaPosition + 1))
+  } else {
+    Path := Resource
+    Index := 0
+  }
+  Path := Trim(Trim(Path), '"')
+  if !IsInteger(Index) {
+    Index := 0
+  }
 
-	IconHandle := 0
-	if (Path != "" && FileExist(Path)) {
-		LargeIcon := 0
-		try {
-			; Asking only for the large icon gives us 32x32 (SM_CXICON), which is the size
-			; the app switcher draws.
-			DllCall("shell32\ExtractIconExW", "wstr", Path, "int", Integer(Index), "ptr*", &LargeIcon, "ptr", 0, "uint", 1, "uint")
-			IconHandle := LargeIcon
-		} catch {
-			IconHandle := 0
-		}
-	}
+  IconHandle := 0
+  if (Path != "" && FileExist(Path)) {
+    LargeIcon := 0
+    try {
+      ; Asking only for the large icon gives us 32x32 (SM_CXICON), which is the size
+      ; the app switcher draws.
+      DllCall("shell32\ExtractIconExW", "wstr", Path, "int", Integer(Index), "ptr*", &LargeIcon, "ptr", 0, "uint", 1, "uint")
+      IconHandle := LargeIcon
+    } catch {
+      IconHandle := 0
+    }
+  }
 
-	LogicalAppIconCache[Resource] := IconHandle
-	return IconHandle
+  LogicalAppIconCache[Resource] := IconHandle
+  return IconHandle
 }
 
 ; The system's stock application icon, for an application whose own icon can't be found by
@@ -849,11 +849,11 @@ LoadIconFromResourceString(Resource) {
 ; Showing a placeholder is the point: an application the user can see on screen should never
 ; be missing from the switcher just because its icon couldn't be resolved.
 GenericAppIconHandle() {
-	static IconHandle := 0
-	if !IconHandle {
-		IconHandle := DllCall("user32\LoadIconW", "ptr", 0, "ptr", IDI_APPLICATION, "ptr")
-	}
-	return IconHandle
+  static IconHandle := 0
+  if !IconHandle {
+    IconHandle := DllCall("user32\LoadIconW", "ptr", 0, "ptr", IDI_APPLICATION, "ptr")
+  }
+  return IconHandle
 }
 
 ; Returns the icon a window advertises for itself, or 0. This handle belongs to the
@@ -868,68 +868,68 @@ GenericAppIconHandle() {
 ; 200 ms yields no icon, which the caller already handles: it falls through to the
 ; executable's icon and then to the stock application icon.
 GetWindowIconHandle(Window) {
-	IconHandle := 0
-	try {
-		IconHandle := SendMessage(WM_GETICON, ICON_BIG, 0, , Window, , , , 200)
-	} catch {
-	}
-	if (!IconHandle) {
-		try {
-			IconHandle := SendMessage(WM_GETICON, ICON_SMALL2, 0, , Window, , , , 200)
-		} catch {
-		}
-	}
-	if (!IconHandle) {
-		try {
-			IconHandle := SendMessage(WM_GETICON, ICON_SMALL, 0, , Window, , , , 200)
-		} catch {
-		}
-	}
-	if (!IconHandle) {
-		try {
-			IconHandle := GetClassLongPtr(Window, GCLP_HICON)
-		} catch {
-		}
-	}
-	if (!IconHandle) {
-		try {
-			IconHandle := GetClassLongPtr(Window, GCLP_HICONSM)
-		} catch {
-		}
-	}
-	return IconHandle
+  IconHandle := 0
+  try {
+    IconHandle := SendMessage(WM_GETICON, ICON_BIG, 0, , Window, , , , 200)
+  } catch {
+  }
+  if (!IconHandle) {
+    try {
+      IconHandle := SendMessage(WM_GETICON, ICON_SMALL2, 0, , Window, , , , 200)
+    } catch {
+    }
+  }
+  if (!IconHandle) {
+    try {
+      IconHandle := SendMessage(WM_GETICON, ICON_SMALL, 0, , Window, , , , 200)
+    } catch {
+    }
+  }
+  if (!IconHandle) {
+    try {
+      IconHandle := GetClassLongPtr(Window, GCLP_HICON)
+    } catch {
+    }
+  }
+  if (!IconHandle) {
+    try {
+      IconHandle := GetClassLongPtr(Window, GCLP_HICONSM)
+    } catch {
+    }
+  }
+  return IconHandle
 }
 
 GetClassLongPtr(Window, Index) {
-	; GetClassLongPtr is only a real export in 64-bit user32; in 32-bit builds the "Ptr"
-	; names are macros for the plain GetClassLong functions.
-	if (A_PtrSize = 8) {
-		return DllCall("GetClassLongPtrW", "Ptr", Window, "int", Index, "Ptr")
-	}
-	return DllCall("GetClassLongW", "Ptr", Window, "int", Index, "uint")
+  ; GetClassLongPtr is only a real export in 64-bit user32; in 32-bit builds the "Ptr"
+  ; names are macros for the plain GetClassLong functions.
+  if (A_PtrSize = 8) {
+    return DllCall("GetClassLongPtrW", "Ptr", Window, "int", Index, "Ptr")
+  }
+  return DllCall("GetClassLongW", "Ptr", Window, "int", Index, "uint")
 }
 
 ; True if DWM is hiding the window even though it's still WS_VISIBLE. Treats any failure as
 ; "not cloaked", so that a window is only ever excluded on a definite answer.
 IsWindowCloaked(Window) {
-	Cloaked := 0
-	try {
-		if (DllCall("dwmapi\DwmGetWindowAttribute", "ptr", Window, "uint", DWMWA_CLOAKED, "int*", &Cloaked, "uint", 4, "int") != 0) {
-			return false
-		}
-	} catch {
-		return false
-	}
-	return Cloaked != 0
+  Cloaked := 0
+  try {
+    if (DllCall("dwmapi\DwmGetWindowAttribute", "ptr", Window, "uint", DWMWA_CLOAKED, "int*", &Cloaked, "uint", 4, "int") != 0) {
+      return false
+    }
+  } catch {
+    return false
+  }
+  return Cloaked != 0
 }
 
 ; A GUID string as the 16 raw bytes the COM APIs take.
 GuidBuffer(GuidString) {
-	Guid := Buffer(16, 0)
-	if (DllCall("ole32\CLSIDFromString", "wstr", GuidString, "ptr", Guid, "int") != 0) {
-		throw ValueError("Not a GUID: " GuidString)
-	}
-	return Guid
+  Guid := Buffer(16, 0)
+  if (DllCall("ole32\CLSIDFromString", "wstr", GuidString, "ptr", Guid, "int") != 0) {
+    throw ValueError("Not a GUID: " GuidString)
+  }
+  return Guid
 }
 
 ; The shell's view collection, bound once and kept for the life of the script. Returns 0 if
@@ -941,81 +941,81 @@ GuidBuffer(GuidString) {
 ; after the hook returns, so calling it from a hotkey is fine.
 ApplicationViewCollectionPointer := 0
 ApplicationViewCollection() {
-	global ApplicationViewCollectionPointer
-	if ApplicationViewCollectionPointer {
-		return ApplicationViewCollectionPointer
-	}
-	try {
-		ImmersiveShell := ComObject(CLSID_ImmersiveShell, IID_IServiceProvider)
-		Collection := 0
-		; The service id and the interface id are the same GUID for this one.
-		if (ComCall(IServiceProvider_QueryService, ImmersiveShell
-			, "ptr", GuidBuffer(IID_IApplicationViewCollection)
-			, "ptr", GuidBuffer(IID_IApplicationViewCollection)
-			, "ptr*", &Collection, "int") = 0) {
-			ApplicationViewCollectionPointer := Collection
-		}
-	} catch {
-		ApplicationViewCollectionPointer := 0
-	}
-	return ApplicationViewCollectionPointer
+  global ApplicationViewCollectionPointer
+  if ApplicationViewCollectionPointer {
+    return ApplicationViewCollectionPointer
+  }
+  try {
+    ImmersiveShell := ComObject(CLSID_ImmersiveShell, IID_IServiceProvider)
+    Collection := 0
+    ; The service id and the interface id are the same GUID for this one.
+    if (ComCall(IServiceProvider_QueryService, ImmersiveShell
+      , "ptr", GuidBuffer(IID_IApplicationViewCollection)
+      , "ptr", GuidBuffer(IID_IApplicationViewCollection)
+      , "ptr*", &Collection, "int") = 0) {
+      ApplicationViewCollectionPointer := Collection
+    }
+  } catch {
+    ApplicationViewCollectionPointer := 0
+  }
+  return ApplicationViewCollectionPointer
 }
 
 ; The shell's view object for a window, or 0. The caller owns the reference and must
 ; `ObjRelease` it.
 GetApplicationView(Window) {
-	Collection := ApplicationViewCollection()
-	if !Collection {
-		return 0
-	}
-	View := 0
-	try {
-		if (ComCall(IApplicationViewCollection_GetViewForHwnd, Collection
-			, "ptr", Window, "ptr*", &View, "int") != 0) {
-			return 0
-		}
-	} catch {
-		return 0
-	}
-	return View
+  Collection := ApplicationViewCollection()
+  if !Collection {
+    return 0
+  }
+  View := 0
+  try {
+    if (ComCall(IApplicationViewCollection_GetViewForHwnd, Collection
+      , "ptr", Window, "ptr*", &View, "int") != 0) {
+      return 0
+    }
+  } catch {
+    return 0
+  }
+  return View
 }
 
 ; Whether the shell lists this view in Alt+Tab, or -1 if it can't be read.
 GetViewShownInSwitchers(View) {
-	Shown := -1
-	try {
-		if (ComCall(IApplicationView_GetShowInSwitchers, View, "int*", &Shown, "int") != 0) {
-			return -1
-		}
-	} catch {
-		return -1
-	}
-	return Shown
+  Shown := -1
+  try {
+    if (ComCall(IApplicationView_GetShowInSwitchers, View, "int*", &Shown, "int") != 0) {
+      return -1
+    }
+  } catch {
+    return -1
+  }
+  return Shown
 }
 
 ; Returns true only if the flag was actually written.
 SetViewShownInSwitchers(View, Shown) {
-	try {
-		return ComCall(IApplicationView_SetShowInSwitchers, View, "int", Shown ? 1 : 0, "int") = 0
-	} catch {
-		return false
-	}
+  try {
+    return ComCall(IApplicationView_SetShowInSwitchers, View, "int", Shown ? 1 : 0, "int") = 0
+  } catch {
+    return false
+  }
 }
 
 ExpandEnvironmentStrings(Text) {
-	if !InStr(Text, "%") {
-		return Text
-	}
-	; The returned size is in characters, and includes the null terminator.
-	Size := DllCall("kernel32\ExpandEnvironmentStringsW", "wstr", Text, "ptr", 0, "uint", 0, "uint")
-	if !Size {
-		return Text
-	}
-	OutputBuffer := Buffer(Size * 2, 0)
-	if !DllCall("kernel32\ExpandEnvironmentStringsW", "wstr", Text, "ptr", OutputBuffer, "uint", Size, "uint") {
-		return Text
-	}
-	return StrGet(OutputBuffer, "UTF-16")
+  if !InStr(Text, "%") {
+    return Text
+  }
+  ; The returned size is in characters, and includes the null terminator.
+  Size := DllCall("kernel32\ExpandEnvironmentStringsW", "wstr", Text, "ptr", 0, "uint", 0, "uint")
+  if !Size {
+    return Text
+  }
+  OutputBuffer := Buffer(Size * 2, 0)
+  if !DllCall("kernel32\ExpandEnvironmentStringsW", "wstr", Text, "ptr", OutputBuffer, "uint", Size, "uint") {
+    return Text
+  }
+  return StrGet(OutputBuffer, "UTF-16")
 }
 
 ;--------------------------------------------------------
@@ -1023,40 +1023,40 @@ ExpandEnvironmentStrings(Text) {
 ;--------------------------------------------------------
 
 Switchable(Window) {
-	; Heuristics determine if a window is in the taskbar
-	; https://stackoverflow.com/a/2262791
-	; TODO: priority of conditions (I couldn't find a definitive source, but someone gives an order in one of the answers)
-	ExStyle := WinGetExStyle(Window)
-	if ExStyle & WS_EX_TOOLWINDOW {
-		return false
-	}
-	; Cloaked windows are still WS_VISIBLE, so WinGetList hands them to us: suspended UWP
-	; frames, the shell's own CoreWindows (TextInputHost, ShellExperienceHost) and anything
-	; on another virtual desktop. None of them are in the task switcher. A minimized UWP
-	; window is cloaked as well and *is* in the task switcher, hence the exemption.
-	if (IsWindowCloaked(Window) && WinGetMinMax(Window) != -1) {
-		return false
-	}
-	if ExStyle & WS_EX_APPWINDOW {
-		return true
-	}
-	Style := WinGetStyle(Window)
-	return !(Style & WS_CHILD)
+  ; Heuristics determine if a window is in the taskbar
+  ; https://stackoverflow.com/a/2262791
+  ; TODO: priority of conditions (I couldn't find a definitive source, but someone gives an order in one of the answers)
+  ExStyle := WinGetExStyle(Window)
+  if ExStyle & WS_EX_TOOLWINDOW {
+    return false
+  }
+  ; Cloaked windows are still WS_VISIBLE, so WinGetList hands them to us: suspended UWP
+  ; frames, the shell's own CoreWindows (TextInputHost, ShellExperienceHost) and anything
+  ; on another virtual desktop. None of them are in the task switcher. A minimized UWP
+  ; window is cloaked as well and *is* in the task switcher, hence the exemption.
+  if (IsWindowCloaked(Window) && WinGetMinMax(Window) != -1) {
+    return false
+  }
+  if ExStyle & WS_EX_APPWINDOW {
+    return true
+  }
+  Style := WinGetStyle(Window)
+  return !(Style & WS_CHILD)
 
-	; Not sure of the specific rules, or how much the priority of the cases matters.
-	; AI-autocompleted logic is slightly different:
-	; Style := WinGetStyle(Window)
-	; ExStyle := WinGetExStyle(Window)
-	; if Style & WS_CHILD {
-	;   return false
-	; }
-	; if ExStyle & WS_EX_APPWINDOW {
-	;   return true
-	; }
-	; if ExStyle & WS_EX_TOOLWINDOW {
-	;   return false
-	; }
-	; return true
+  ; Not sure of the specific rules, or how much the priority of the cases matters.
+  ; AI-autocompleted logic is slightly different:
+  ; Style := WinGetStyle(Window)
+  ; ExStyle := WinGetExStyle(Window)
+  ; if Style & WS_CHILD {
+  ;   return false
+  ; }
+  ; if ExStyle & WS_EX_APPWINDOW {
+  ;   return true
+  ; }
+  ; if ExStyle & WS_EX_TOOLWINDOW {
+  ;   return false
+  ; }
+  ; return true
 }
 
 ;--------------------------------------------------------
@@ -1089,39 +1089,39 @@ NATIVE_SWITCHER_SESSION_MUTEX_NAME := "Local\1j01-window-switcher-native-task-sw
 NativeSwitcherSessionMutex := 0
 
 BeginNativeSwitcherSession() {
-	global NativeSwitcherSessionMutex
-	if NativeSwitcherSessionMutex {
-		return
-	}
-	NativeSwitcherSessionMutex := DllCall("kernel32\CreateMutexW", "ptr", 0, "int", false, "wstr", NATIVE_SWITCHER_SESSION_MUTEX_NAME, "ptr")
+  global NativeSwitcherSessionMutex
+  if NativeSwitcherSessionMutex {
+    return
+  }
+  NativeSwitcherSessionMutex := DllCall("kernel32\CreateMutexW", "ptr", 0, "int", false, "wstr", NATIVE_SWITCHER_SESSION_MUTEX_NAME, "ptr")
 }
 
 EndNativeSwitcherSession() {
-	global NativeSwitcherSessionMutex
-	if !NativeSwitcherSessionMutex {
-		return
-	}
-	DllCall("kernel32\CloseHandle", "ptr", NativeSwitcherSessionMutex)
-	NativeSwitcherSessionMutex := 0
+  global NativeSwitcherSessionMutex
+  if !NativeSwitcherSessionMutex {
+    return
+  }
+  DllCall("kernel32\CloseHandle", "ptr", NativeSwitcherSessionMutex)
+  NativeSwitcherSessionMutex := 0
 }
 
 ; True if *this* script is the one currently driving the native task switcher.
 NativeSwitcherSessionOwnedHere() {
-	return NativeSwitcherSessionMutex != 0
+  return NativeSwitcherSessionMutex != 0
 }
 
 ; True if any script is currently driving the native task switcher.
 IsNativeSwitcherSessionActive() {
-	static SYNCHRONIZE := 0x00100000
-	static ERROR_ACCESS_DENIED := 5
-	Handle := DllCall("kernel32\OpenMutexW", "uint", SYNCHRONIZE, "int", false, "wstr", NATIVE_SWITCHER_SESSION_MUTEX_NAME, "ptr")
-	if Handle {
-		DllCall("kernel32\CloseHandle", "ptr", Handle)
-		return true
-	}
-	; If the window switcher is running as administrator and this script isn't, opening
-	; the mutex can fail with access denied -- which still tells us that it exists.
-	return A_LastError = ERROR_ACCESS_DENIED
+  static SYNCHRONIZE := 0x00100000
+  static ERROR_ACCESS_DENIED := 5
+  Handle := DllCall("kernel32\OpenMutexW", "uint", SYNCHRONIZE, "int", false, "wstr", NATIVE_SWITCHER_SESSION_MUTEX_NAME, "ptr")
+  if Handle {
+    DllCall("kernel32\CloseHandle", "ptr", Handle)
+    return true
+  }
+  ; If the window switcher is running as administrator and this script isn't, opening
+  ; the mutex can fail with access denied -- which still tells us that it exists.
+  return A_LastError = ERROR_ACCESS_DENIED
 }
 
 ;--------------------------------------------------------
@@ -1135,37 +1135,37 @@ IsNativeSwitcherSessionActive() {
 ELEVATION_TRAY_ITEM_NAME := "Why doesn't this work over Task Manager?"
 
 AddSwitcherTrayMenuItems() {
-	A_TrayMenu.Add()  ; Creates a separator line.
-	; Windows won't let a process hook keystrokes that are on their way to a window of a
-	; more privileged process, so while an elevated window is focused the hotkeys don't fire
-	; at all and Windows' own Alt+Tab takes over. That looks exactly like the script having
-	; crashed, so say so somewhere the user can find it rather than leaving them guessing.
-	if !A_IsAdmin {
-		A_IconTip := StrReplace(A_ScriptName, ".ahk") " (not running as administrator: the shortcuts are inactive while an administrator window is focused)"
-		A_TrayMenu.Add(ELEVATION_TRAY_ITEM_NAME, SwitcherTrayMenuHandler)
-	}
-	A_TrayMenu.Add("Report Issue", SwitcherTrayMenuHandler)
-	A_TrayMenu.Add("Project Homepage", SwitcherTrayMenuHandler)
+  A_TrayMenu.Add()  ; Creates a separator line.
+  ; Windows won't let a process hook keystrokes that are on their way to a window of a
+  ; more privileged process, so while an elevated window is focused the hotkeys don't fire
+  ; at all and Windows' own Alt+Tab takes over. That looks exactly like the script having
+  ; crashed, so say so somewhere the user can find it rather than leaving them guessing.
+  if !A_IsAdmin {
+    A_IconTip := StrReplace(A_ScriptName, ".ahk") " (not running as administrator: the shortcuts are inactive while an administrator window is focused)"
+    A_TrayMenu.Add(ELEVATION_TRAY_ITEM_NAME, SwitcherTrayMenuHandler)
+  }
+  A_TrayMenu.Add("Report Issue", SwitcherTrayMenuHandler)
+  A_TrayMenu.Add("Project Homepage", SwitcherTrayMenuHandler)
 }
 
 SwitcherTrayMenuHandler(ItemName, ItemPos, MyMenu) {
-	if ItemName = "Report Issue" {
-		Run("https://github.com/1j01/window-switcher/issues")
-	} else if ItemName = "Project Homepage" {
-		Run("https://github.com/1j01/window-switcher/?tab=readme-ov-file#window-switcher")
-	} else if (ItemName = ELEVATION_TRAY_ITEM_NAME) {
-		MsgBox(
-			"Windows doesn't let a program intercept keystrokes on their way to a program running with "
-			. "higher privileges, so while a window belonging to an administrator process is focused, "
-			. "Alt+Tab and Alt+`` never reach this script and Windows' own switcher takes over.`n`n"
-			. "Task Manager is the one that usually gives it away, because it runs as administrator "
-			. "without asking. Registry Editor, Event Viewer, Services, installers and anything started "
-			. "with `"Run as administrator`" all behave the same way.`n`n"
-			. "Switching *to* one of those apps works; it's only switching away from one that doesn't.`n`n"
-			. "Running this script as administrator fixes it. See `"Running on Startup`" in the readme "
-			. "for how to do that without a UAC prompt at every logon."
-			, "Why don't the shortcuts work over Task Manager?", 0x40)
-	}
+  if ItemName = "Report Issue" {
+    Run("https://github.com/1j01/window-switcher/issues")
+  } else if ItemName = "Project Homepage" {
+    Run("https://github.com/1j01/window-switcher/?tab=readme-ov-file#window-switcher")
+  } else if (ItemName = ELEVATION_TRAY_ITEM_NAME) {
+    MsgBox(
+      "Windows doesn't let a program intercept keystrokes on their way to a program running with "
+      . "higher privileges, so while a window belonging to an administrator process is focused, "
+      . "Alt+Tab and Alt+`` never reach this script and Windows' own switcher takes over.`n`n"
+      . "Task Manager is the one that usually gives it away, because it runs as administrator "
+      . "without asking. Registry Editor, Event Viewer, Services, installers and anything started "
+      . "with `"Run as administrator`" all behave the same way.`n`n"
+      . "Switching *to* one of those apps works; it's only switching away from one that doesn't.`n`n"
+      . "Running this script as administrator fixes it. See `"Running on Startup`" in the readme "
+      . "for how to do that without a UAC prompt at every logon."
+      , "Why don't the shortcuts work over Task Manager?", 0x40)
+  }
 }
 
 ;--------------------------------------------------------
@@ -1173,15 +1173,15 @@ SwitcherTrayMenuHandler(ItemName, ItemPos, MyMenu) {
 ;--------------------------------------------------------
 
 MakeSplash(Title, Text, Duration := 0) {
-	SplashGui := Gui(, Title)
-	SplashGui.Opt("+AlwaysOnTop +Disabled -SysMenu +Owner")  ; +Owner avoids a taskbar button.
-	SplashGui.Add("Text", , Text)
-	SplashGui.Show("NoActivate")  ; NoActivate avoids deactivating the currently active window.
-	if Duration {
-		Sleep(Duration)
-		SplashGui.Destroy()
-	}
-	return SplashGui
+  SplashGui := Gui(, Title)
+  SplashGui.Opt("+AlwaysOnTop +Disabled -SysMenu +Owner")  ; +Owner avoids a taskbar button.
+  SplashGui.Add("Text", , Text)
+  SplashGui.Show("NoActivate")  ; NoActivate avoids deactivating the currently active window.
+  if Duration {
+    Sleep(Duration)
+    SplashGui.Destroy()
+  }
+  return SplashGui
 }
 
 ; Only ever used to describe a window in an error message, so it must not be able to raise an
@@ -1190,11 +1190,11 @@ MakeSplash(Title, Text, Duration := 0) {
 ; for a process we aren't allowed to query, which is precisely the elevated-window case that
 ; gets us into that error handler in the first place.
 DescribeWindow(Window) {
-	try {
-		return "Window Title: " WinGetTitle(Window) "`nWindow Class: " WinGetClass(Window) "`nProcess Path: " WinGetProcessPath(Window) "`nLogical App: " GetLogicalAppId(Window)
-	} catch TargetError {
-		return "Nonexistent window"
-	} catch {
-		return "Window " Window " (couldn't be described)"
-	}
+  try {
+    return "Window Title: " WinGetTitle(Window) "`nWindow Class: " WinGetClass(Window) "`nProcess Path: " WinGetProcessPath(Window) "`nLogical App: " GetLogicalAppId(Window)
+  } catch TargetError {
+    return "Nonexistent window"
+  } catch {
+    return "Window " Window " (couldn't be described)"
+  }
 }

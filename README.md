@@ -1,4 +1,5 @@
 # dotfiles-of-theseus (DOT)
+
 An ever-evolving development environment, one dotfile at a time
 
 ## Initial Setup
@@ -9,7 +10,7 @@ for the remainder of the development environment setup.
 
 ### Starting Environment
 
-#### Pop!_OS - Bash
+#### Pop!\_OS - Bash
 
 Open the preinstalled Terminal application.
 
@@ -28,7 +29,7 @@ terminal emulator.
 
 ### Google Chrome
 
-#### Pop!_OS - Bash
+#### Pop!\_OS - Bash
 
 Download the appropriate `.deb` package from
 [Google Chrome](https://www.google.com/chrome/) using the preinstalled
@@ -53,7 +54,7 @@ git --version
 If Git is not already installed, install it using the appropriate
 command below.
 
-#### Pop!_OS - Bash
+#### Pop!\_OS - Bash
 
 ```bash
 sudo apt update
@@ -115,7 +116,7 @@ ssh -V
 
 If OpenSSH is not installed, install the OpenSSH client.
 
-##### Pop!_OS - Bash
+##### Pop!\_OS - Bash
 
 ```bash
 sudo apt install openssh-client
@@ -131,7 +132,7 @@ Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
 
 #### Check for Existing SSH Keys
 
-##### Pop!_OS - Bash
+##### Pop!\_OS - Bash
 
 ```bash
 ls -la "$HOME/.ssh"
@@ -170,7 +171,7 @@ It does not determine which GitHub account the key authenticates with.
 
 #### Add SSH Key to GitHub
 
-##### Pop!_OS - Bash
+##### Pop!\_OS - Bash
 
 Display the public key and copy its contents.
 
@@ -221,7 +222,7 @@ not required for cloning the repository.
 Clone `dotfiles-of-theseus` directly into the home directory
 (`~/dotfiles-of-theseus`).
 
-#### Pop!_OS - Bash
+#### Pop!\_OS - Bash
 
 ```bash
 git clone git@github.com:nightOwlNico/dotfiles-of-theseus.git "$HOME/dotfiles-of-theseus"
@@ -242,7 +243,7 @@ fixed repository location rather than the current working directory.
 
 ### Shell
 
-#### Pop!_OS - Zsh
+#### Pop!\_OS - Zsh
 
 Install Zsh.
 
@@ -260,7 +261,7 @@ Set Zsh as the default login shell.
 chsh --shell "$(command -v zsh)"
 ```
 
-Log out of Pop!_OS and log back in to apply the login shell change.
+Log out of Pop!\_OS and log back in to apply the login shell change.
 
 Reopen the preinstalled Terminal application and verify Zsh.
 
@@ -354,7 +355,7 @@ Do not modify COMSPEC to change WezTerm's default shell.
 
 #### Installation
 
-##### Pop!_OS - Zsh
+##### Pop!\_OS - Zsh
 
 <!--
 Official WezTerm Linux installation documentation:
@@ -480,7 +481,7 @@ PowerShell New-Item documentation:
 https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/new-item
 -->
 
-##### Pop!_OS - Zsh
+##### Pop!\_OS - Zsh
 
 ```zsh
 ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/shared/wezterm.lua" "$HOME/.wezterm.lua"
@@ -498,7 +499,7 @@ Close the preinstalled terminal emulator and launch WezTerm.
 
 Verify that WezTerm opens using the preferred shell for the environment:
 
-- Pop!_OS: Zsh
+- Pop!\_OS: Zsh
 - Windows: PowerShell 7
 
 <!--

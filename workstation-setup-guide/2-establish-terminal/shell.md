@@ -2,7 +2,8 @@
 
 ## Installation
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
+
 https://github.com/zsh-users/zsh
 https://zsh.sourceforge.io/
 
@@ -19,6 +20,7 @@ chsh --shell "$(command -v zsh)"
 Log out and log back in for the login shell change to take effect.
 
 ### Windows - PowerShell
+
 https://github.com/PowerShell/PowerShell
 https://learn.microsoft.com/en-us/powershell/
 https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows
@@ -100,7 +102,7 @@ the updated configuration.
 No additional configuration reload watcher is necessary.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/pop-os-zsh/.zshrc" "$HOME/.zshrc"
@@ -137,7 +139,7 @@ https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.managem
 
 ## Reloading
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 source "$HOME/.zshrc"

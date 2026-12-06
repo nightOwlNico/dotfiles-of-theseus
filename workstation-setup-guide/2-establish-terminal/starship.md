@@ -1,16 +1,20 @@
 # Starship
+
 https://github.com/starship/starship
 https://starship.rs/
 
 ## Installation
+
 https://starship.rs/guide/#step-1-install-starship
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
+
 Linux --> Ubuntu 25.04+
-(Pop!_OS 24.04 LTS is based on the Ubuntu 24.04 generation)
-(??? So use another method until Pop!_OS 26+ ???)
+(Pop!\_OS 24.04 LTS is based on the Ubuntu 24.04 generation)
+(??? So use another method until Pop!\_OS 26+ ???)
 
 ### Windows - PowerShell
+
 Windows --> winget
 
 ## Symlinking
@@ -61,7 +65,7 @@ generated, so no additional configuration reload watcher is necessary.
 The ~/.config directory must exist before creating the symbolic link.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 mkdir --parents "$HOME/.config"
@@ -81,7 +85,7 @@ New-Item -ItemType Directory -Path "$HOME\.config" -Force
 New-Item -ItemType SymbolicLink -Path "$HOME\.config\starship.toml" -Target "$HOME\dotfiles-of-theseus\environments\shared\starship.toml"
 ```
 
-<!-- 
+<!--
 Both symlinking commands intentionally omit overwrite flags.
 Existing destination files, directories, and symbolic links must not
 be automatically replaced.

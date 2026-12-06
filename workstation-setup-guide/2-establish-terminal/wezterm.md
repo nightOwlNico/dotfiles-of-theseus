@@ -1,15 +1,19 @@
 # WezTerm
+
 https://github.com/wezterm/wezterm
 https://wezterm.org/index.html
 
 ## Installation
+
 https://wezterm.org/installation.html
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
+
 (make sure to install 'nightly' build)
 https://wezterm.org/install/linux.html#using-the-apt-repo
 
 ### Windows - PowerShell
+
 (make sure to install 'nightly' build)
 https://wezterm.org/install/windows.html#for-winget-users
 
@@ -44,7 +48,7 @@ files. This repository uses a single shared WezTerm configuration file,
 so ~/.wezterm.lua is preferred.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/shared/wezterm.lua" "$HOME/.wezterm.lua"
@@ -56,7 +60,7 @@ ln --symbolic --no-target-directory "$HOME/dotfiles-of-theseus/environments/shar
 New-Item -ItemType SymbolicLink -Path "$HOME\.wezterm.lua" -Target "$HOME\dotfiles-of-theseus\environments\shared\wezterm.lua"
 ```
 
-<!-- 
+<!--
 Both symlinking commands intentionally omit overwrite flags.
 Existing destination files, directories, and symbolic links must not
 be automatically replaced.

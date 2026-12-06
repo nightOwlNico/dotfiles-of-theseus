@@ -36,67 +36,67 @@
 ;--------------------------------------------------------
 
 class AppSwitcherStyle {
-	; -- Panel ----------------------------------------------------------------------------
-	; Padding around the items. Windows leaves 56 epx (84 physical px) around its window
-	; preview cards; that is 16% of a card's width, and this is the same fraction of our much
-	; smaller icon tiles, so the panel keeps the real switcher's airiness without the tiles
-	; drowning in it.
-	static PanelPadding := 28
-	; The panel's corner radius is 8 epx (12 physical px, measured). We don't draw it: DWM
-	; does, via DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND, which *is* 8 epx. Recorded here
-	; only so the value is written down next to everything else.
-	static PanelCornerRadius := 8
+  ; -- Panel ----------------------------------------------------------------------------
+  ; Padding around the items. Windows leaves 56 epx (84 physical px) around its window
+  ; preview cards; that is 16% of a card's width, and this is the same fraction of our much
+  ; smaller icon tiles, so the panel keeps the real switcher's airiness without the tiles
+  ; drowning in it.
+  static PanelPadding := 28
+  ; The panel's corner radius is 8 epx (12 physical px, measured). We don't draw it: DWM
+  ; does, via DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND, which *is* 8 epx. Recorded here
+  ; only so the value is written down next to everything else.
+  static PanelCornerRadius := 8
 
-	; -- Items ----------------------------------------------------------------------------
-	; Our entries are app icons, not window previews, so they are much smaller than the
-	; 343x184 epx cards Windows shows. Everything that isn't a width or a height is kept at
-	; the real switcher's value.
-	static ItemSize := 128
-	; Measured 36 physical px between adjacent cards, horizontally and vertically alike.
-	static ItemGap := 24
-	; Measured ~20 physical px on an unselected card, and confirmed by the selection ring's
-	; own radius, which is exactly this plus the ring's offset from the item.
-	static ItemCornerRadius := 12
-	; 32 is as large as an icon fetched through WM_GETICON gets, so it is also the largest we
-	; can show without upscaling. (See the TODO in app-switcher.ahk.)
-	static IconSize := 32
-	static IconToLabelGap := 14
-	; The line height of the "Body" ramp below, which is what this needs to be: a Static
-	; control clips whatever doesn't fit, so anything less than the font's line height slices
-	; the bottom off descenders -- the tail of a "g" most visibly. This was 18, which clipped
-	; by 1 px at 150% scaling and 1 px at 200%. Measured need for 10 pt Segoe UI, against what
-	; 18 and 20 epx come out as:
-	;     scaling   needed   18 epx      20 epx
-	;     100%      17 px    18 px ok    20 px ok
-	;     125%      23 px    23 px ok    25 px ok
-	;     150%      28 px    27 px CLIP  30 px ok
-	;     175%      31 px    32 px ok    35 px ok
-	;     200%      37 px    36 px CLIP  40 px ok
-	;     250%      45 px    45 px ok    50 px ok
-	; Re-check this table if LabelFontSize changes.
-	static LabelHeight := 20
-	static LabelInset := 10
-	; Points. Windows 11's "Body" style, which its card titles use, is 14 epx == 10.5pt,
-	; with a 20 epx line height -- hence LabelHeight above.
-	static LabelFontSize := 10
+  ; -- Items ----------------------------------------------------------------------------
+  ; Our entries are app icons, not window previews, so they are much smaller than the
+  ; 343x184 epx cards Windows shows. Everything that isn't a width or a height is kept at
+  ; the real switcher's value.
+  static ItemSize := 128
+  ; Measured 36 physical px between adjacent cards, horizontally and vertically alike.
+  static ItemGap := 24
+  ; Measured ~20 physical px on an unselected card, and confirmed by the selection ring's
+  ; own radius, which is exactly this plus the ring's offset from the item.
+  static ItemCornerRadius := 12
+  ; 32 is as large as an icon fetched through WM_GETICON gets, so it is also the largest we
+  ; can show without upscaling. (See the TODO in app-switcher.ahk.)
+  static IconSize := 32
+  static IconToLabelGap := 14
+  ; The line height of the "Body" ramp below, which is what this needs to be: a Static
+  ; control clips whatever doesn't fit, so anything less than the font's line height slices
+  ; the bottom off descenders -- the tail of a "g" most visibly. This was 18, which clipped
+  ; by 1 px at 150% scaling and 1 px at 200%. Measured need for 10 pt Segoe UI, against what
+  ; 18 and 20 epx come out as:
+  ;     scaling   needed   18 epx      20 epx
+  ;     100%      17 px    18 px ok    20 px ok
+  ;     125%      23 px    23 px ok    25 px ok
+  ;     150%      28 px    27 px CLIP  30 px ok
+  ;     175%      31 px    32 px ok    35 px ok
+  ;     200%      37 px    36 px CLIP  40 px ok
+  ;     250%      45 px    45 px ok    50 px ok
+  ; Re-check this table if LabelFontSize changes.
+  static LabelHeight := 20
+  static LabelInset := 10
+  ; Points. Windows 11's "Body" style, which its card titles use, is 14 epx == 10.5pt,
+  ; with a 20 epx line height -- hence LabelHeight above.
+  static LabelFontSize := 10
 
-	; -- Selection ------------------------------------------------------------------------
-	; The heart of the match. Windows draws the selected card's highlight as two concentric
-	; rounded strokes sitting *outside* the card, with a sliver of panel showing between them
-	; and the card itself. Measured from the panel inwards: 6 physical px of accent, 3 of
-	; #0A0A0A, then 6 of plain panel background before the card starts.
-	static SelectionAccentThickness := 4
-	static SelectionInnerThickness := 2
-	static SelectionGap := 4
+  ; -- Selection ------------------------------------------------------------------------
+  ; The heart of the match. Windows draws the selected card's highlight as two concentric
+  ; rounded strokes sitting *outside* the card, with a sliver of panel showing between them
+  ; and the card itself. Measured from the panel inwards: 6 physical px of accent, 3 of
+  ; #0A0A0A, then 6 of plain panel background before the card starts.
+  static SelectionAccentThickness := 4
+  static SelectionInnerThickness := 2
+  static SelectionGap := 4
 
-	; -- Derived --------------------------------------------------------------------------
-	; How far the highlight reaches beyond the item box, and hence how big the image behind
-	; each item has to be. With a 24 epx gap between items, adjacent highlights end up 4 epx
-	; apart -- which is what Windows' do.
-	static SelectionExtent := this.SelectionGap + this.SelectionInnerThickness + this.SelectionAccentThickness
-	static SelectionBoxSize := this.ItemSize + 2 * this.SelectionExtent
-	static SelectionOuterRadius := this.ItemCornerRadius + this.SelectionExtent
-	static ItemContentHeight := this.IconSize + this.IconToLabelGap + this.LabelHeight
+  ; -- Derived --------------------------------------------------------------------------
+  ; How far the highlight reaches beyond the item box, and hence how big the image behind
+  ; each item has to be. With a 24 epx gap between items, adjacent highlights end up 4 epx
+  ; apart -- which is what Windows' do.
+  static SelectionExtent := this.SelectionGap + this.SelectionInnerThickness + this.SelectionAccentThickness
+  static SelectionBoxSize := this.ItemSize + 2 * this.SelectionExtent
+  static SelectionOuterRadius := this.ItemCornerRadius + this.SelectionExtent
+  static ItemContentHeight := this.IconSize + this.IconToLabelGap + this.LabelHeight
 }
 
 ;--------------------------------------------------------
@@ -110,20 +110,20 @@ class AppSwitcherStyle {
 ; confirm.
 
 class AppSwitcherColors {
-	; SolidBackgroundFillColorBase -- the panel. #202020 measured.
-	static PanelSurfaceDark := 0x202020
-	static PanelSurfaceLight := 0xF3F3F3
-	; SolidBackgroundFillColorBaseAlt -- the surface a card sits on, and therefore the colour
-	; of the highlight's inner stroke. #0A0A0A measured.
-	static ItemSurfaceDark := 0x0A0A0A
-	static ItemSurfaceLight := 0xDADADA
-	; TextFillColorPrimary. White measured on the card titles.
-	static TextDark := 0xFFFFFF
-	static TextLight := 0x1A1A1A
-	; Only reached if the accent palette can't be read at all; the shades Windows derives from
-	; its own default accent (#0078D4).
-	static FallbackAccentDark := 0x4CC2FF
-	static FallbackAccentLight := 0x005FB8
+  ; SolidBackgroundFillColorBase -- the panel. #202020 measured.
+  static PanelSurfaceDark := 0x202020
+  static PanelSurfaceLight := 0xF3F3F3
+  ; SolidBackgroundFillColorBaseAlt -- the surface a card sits on, and therefore the colour
+  ; of the highlight's inner stroke. #0A0A0A measured.
+  static ItemSurfaceDark := 0x0A0A0A
+  static ItemSurfaceLight := 0xDADADA
+  ; TextFillColorPrimary. White measured on the card titles.
+  static TextDark := 0xFFFFFF
+  static TextLight := 0x1A1A1A
+  ; Only reached if the accent palette can't be read at all; the shades Windows derives from
+  ; its own default accent (#0078D4).
+  static FallbackAccentDark := 0x4CC2FF
+  static FallbackAccentLight := 0x005FB8
 }
 
 ;--------------------------------------------------------
@@ -135,20 +135,20 @@ PERSONALIZE_KEY := "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Person
 ; Whether apps -- and so the switcher -- should use the dark surfaces. Dark is the Windows 11
 ; default, so that's what an unreadable setting falls back to.
 DarkModeEnabled() {
-	try {
-		return RegRead(PERSONALIZE_KEY, "AppsUseLightTheme") = 0
-	}
-	return true
+  try {
+    return RegRead(PERSONALIZE_KEY, "AppsUseLightTheme") = 0
+  }
+  return true
 }
 
 ; Settings > Personalisation > Colours > Transparency effects. This is the switch that decides
 ; whether the real Alt+Tab panel is acrylic or the flat colour seen in the reference
 ; screenshots, so it decides ours too.
 TransparencyEffectsEnabled() {
-	try {
-		return RegRead(PERSONALIZE_KEY, "EnableTransparency") != 0
-	}
-	return true
+  try {
+    return RegRead(PERSONALIZE_KEY, "EnableTransparency") != 0
+  }
+  return true
 }
 
 ; Whether the panel should be a DWM acrylic surface rather than a flat one. The real switcher
@@ -168,32 +168,32 @@ ACCENT_PALETTE_DARK_1 := 4
 
 ; Returns 0xRRGGBB, or "" if the palette isn't readable.
 GetAccentPaletteColor(Index) {
-	Palette := ""
-	try {
-		; RegRead hands back REG_BINARY as a string of hex digits.
-		Palette := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent", "AccentPalette")
-	}
-	if (StrLen(Palette) < (Index + 1) * 8) {
-		return ""
-	}
-	; The bytes are stored R, G, B, so the first six hex digits of an entry already read as
-	; 0xRRGGBB.
-	Entry := SubStr(Palette, Index * 8 + 1, 6)
-	if !RegExMatch(Entry, "^[0-9A-Fa-f]{6}$") {
-		return ""
-	}
-	return Integer("0x" Entry)
+  Palette := ""
+  try {
+    ; RegRead hands back REG_BINARY as a string of hex digits.
+    Palette := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent", "AccentPalette")
+  }
+  if (StrLen(Palette) < (Index + 1) * 8) {
+    return ""
+  }
+  ; The bytes are stored R, G, B, so the first six hex digits of an entry already read as
+  ; 0xRRGGBB.
+  Entry := SubStr(Palette, Index * 8 + 1, 6)
+  if !RegExMatch(Entry, "^[0-9A-Fa-f]{6}$") {
+    return ""
+  }
+  return Integer("0x" Entry)
 }
 
 ; The colour the highlight is drawn in: WinUI's `AccentFillColorDefault`, which is
 ; AccentLight2 on dark surfaces and AccentDark1 on light ones. AccentLight2 is what the
 ; reference screenshot's ring matched exactly.
 SelectionAccentColor(Dark) {
-	Color := GetAccentPaletteColor(Dark ? ACCENT_PALETTE_LIGHT_2 : ACCENT_PALETTE_DARK_1)
-	if (Color != "") {
-		return Color
-	}
-	return Dark ? AppSwitcherColors.FallbackAccentDark : AppSwitcherColors.FallbackAccentLight
+  Color := GetAccentPaletteColor(Dark ? ACCENT_PALETTE_LIGHT_2 : ACCENT_PALETTE_DARK_1)
+  if (Color != "") {
+    return Color
+  }
+  return Dark ? AppSwitcherColors.FallbackAccentDark : AppSwitcherColors.FallbackAccentLight
 }
 
 PanelSurfaceColor(Dark) => Dark ? AppSwitcherColors.PanelSurfaceDark : AppSwitcherColors.PanelSurfaceLight
@@ -208,35 +208,35 @@ LabelTextColor(Dark) => Dark ? AppSwitcherColors.TextDark : AppSwitcherColors.Te
 ; The work area of the monitor holding `AnchorWindow`, in physical pixels, falling back to
 ; the primary monitor's. This is what the panel is sized against and centred in.
 AppSwitcherWorkArea(AnchorWindow := 0) {
-	if AnchorWindow {
-		CenterX := "", CenterY := ""
-		try {
-			WinGetPos(&WindowX, &WindowY, &WindowWidth, &WindowHeight, AnchorWindow)
-			CenterX := WindowX + WindowWidth // 2
-			CenterY := WindowY + WindowHeight // 2
-		} catch {
-			; The window may be gone, or minimized (which reports nonsense coordinates that
-			; simply won't match any monitor below).
-		}
-		if (CenterX != "") {
-			Loop MonitorGetCount() {
-				try {
-					MonitorGet(A_Index, &Left, &Top, &Right, &Bottom)
-				} catch {
-					continue
-				}
-				if (CenterX >= Left && CenterX < Right && CenterY >= Top && CenterY < Bottom) {
-					return MonitorWorkArea(A_Index)
-				}
-			}
-		}
-	}
-	return MonitorWorkArea(MonitorGetPrimary())
+  if AnchorWindow {
+    CenterX := "", CenterY := ""
+    try {
+      WinGetPos(&WindowX, &WindowY, &WindowWidth, &WindowHeight, AnchorWindow)
+      CenterX := WindowX + WindowWidth // 2
+      CenterY := WindowY + WindowHeight // 2
+    } catch {
+      ; The window may be gone, or minimized (which reports nonsense coordinates that
+      ; simply won't match any monitor below).
+    }
+    if (CenterX != "") {
+      Loop MonitorGetCount() {
+        try {
+          MonitorGet(A_Index, &Left, &Top, &Right, &Bottom)
+        } catch {
+          continue
+        }
+        if (CenterX >= Left && CenterX < Right && CenterY >= Top && CenterY < Bottom) {
+          return MonitorWorkArea(A_Index)
+        }
+      }
+    }
+  }
+  return MonitorWorkArea(MonitorGetPrimary())
 }
 
 MonitorWorkArea(Index) {
-	MonitorGetWorkArea(Index, &Left, &Top, &Right, &Bottom)
-	return { Left: Left, Top: Top, Width: Right - Left, Height: Bottom - Top }
+  MonitorGetWorkArea(Index, &Left, &Top, &Right, &Bottom)
+  return { Left: Left, Top: Top, Width: Right - Left, Height: Bottom - Top }
 }
 
 ; How the items are arranged, given the room available on the target monitor.
@@ -251,21 +251,21 @@ MonitorWorkArea(Index) {
 ; Callers pass apps in recency order, so what gets dropped is the least recently used.
 ; (Windows scrolls in this situation; we don't.)
 AppSwitcherPanelLayout(ItemCount, AvailableWidth, AvailableHeight) {
-	Step := AppSwitcherStyle.ItemSize + AppSwitcherStyle.ItemGap
-	Padding := 2 * AppSwitcherStyle.PanelPadding
-	; The gap is added back in because the last column and row don't need one after them.
-	MaxColumns := Max(1, (AvailableWidth - Padding + AppSwitcherStyle.ItemGap) // Step)
-	MaxRows := Max(1, (AvailableHeight - Padding + AppSwitcherStyle.ItemGap) // Step)
-	ItemsShown := Min(Max(ItemCount, 0), MaxColumns * MaxRows)
-	Columns := Max(1, Min(MaxColumns, ItemsShown))
-	Rows := Max(1, Ceil(ItemsShown / Columns))
-	return {
-		Columns: Columns,
-		Rows: Rows,
-		ItemsShown: ItemsShown,
-		Width: Padding + Columns * AppSwitcherStyle.ItemSize + (Columns - 1) * AppSwitcherStyle.ItemGap,
-		Height: Padding + Rows * AppSwitcherStyle.ItemSize + (Rows - 1) * AppSwitcherStyle.ItemGap,
-	}
+  Step := AppSwitcherStyle.ItemSize + AppSwitcherStyle.ItemGap
+  Padding := 2 * AppSwitcherStyle.PanelPadding
+  ; The gap is added back in because the last column and row don't need one after them.
+  MaxColumns := Max(1, (AvailableWidth - Padding + AppSwitcherStyle.ItemGap) // Step)
+  MaxRows := Max(1, (AvailableHeight - Padding + AppSwitcherStyle.ItemGap) // Step)
+  ItemsShown := Min(Max(ItemCount, 0), MaxColumns * MaxRows)
+  Columns := Max(1, Min(MaxColumns, ItemsShown))
+  Rows := Max(1, Ceil(ItemsShown / Columns))
+  return {
+    Columns: Columns,
+    Rows: Rows,
+    ItemsShown: ItemsShown,
+    Width: Padding + Columns * AppSwitcherStyle.ItemSize + (Columns - 1) * AppSwitcherStyle.ItemGap,
+    Height: Padding + Rows * AppSwitcherStyle.ItemSize + (Rows - 1) * AppSwitcherStyle.ItemGap,
+  }
 }
 
 ; Where an item's box goes, given its one-based position and the width of the grid. The box
@@ -278,20 +278,20 @@ AppSwitcherPanelLayout(ItemCount, AvailableWidth, AvailableHeight) {
 ; off. Every *full* row comes out with an offset of zero either way, so a single-row panel --
 ; overwhelmingly the common case -- is positioned exactly as it was before.
 AppSwitcherItemPosition(Index, Columns, ItemsShown := 0) {
-	Step := AppSwitcherStyle.ItemSize + AppSwitcherStyle.ItemGap
-	Row := (Index - 1) // Columns
-	Column := Mod(Index - 1, Columns)
-	ItemsInRow := Columns
-	if (ItemsShown > 0) {
-		Remaining := ItemsShown - Row * Columns
-		if (Remaining < Columns) {
-			ItemsInRow := Remaining
-		}
-	}
-	return {
-		X: AppSwitcherStyle.PanelPadding + (Columns - ItemsInRow) * Step // 2 + Column * Step,
-		Y: AppSwitcherStyle.PanelPadding + Row * Step
-	}
+  Step := AppSwitcherStyle.ItemSize + AppSwitcherStyle.ItemGap
+  Row := (Index - 1) // Columns
+  Column := Mod(Index - 1, Columns)
+  ItemsInRow := Columns
+  if (ItemsShown > 0) {
+    Remaining := ItemsShown - Row * Columns
+    if (Remaining < Columns) {
+      ItemsInRow := Remaining
+    }
+  }
+  return {
+    X: AppSwitcherStyle.PanelPadding + (Columns - ItemsInRow) * Step // 2 + Column * Step,
+    Y: AppSwitcherStyle.PanelPadding + Row * Step
+  }
 }
 
 ;--------------------------------------------------------
@@ -306,34 +306,34 @@ AppSwitcherItemPosition(Index, Columns, ItemsShown := 0) {
 ; Every DWM attribute set here is a 4-byte BOOL or enum. `uint*` passes the value by address,
 ; which is what DwmSetWindowAttribute takes.
 SetDwmWindowAttribute(Hwnd, Attribute, Value) =>
-	DllCall("dwmapi\DwmSetWindowAttribute", "ptr", Hwnd, "uint", Attribute, "uint*", Value, "int", 4)
+  DllCall("dwmapi\DwmSetWindowAttribute", "ptr", Hwnd, "uint", Attribute, "uint*", Value, "int", 4)
 
 ; DWMWA_USE_IMMERSIVE_DARK_MODE, which was attribute 19 until Windows 10 build 18985 and 20
 ; from there on, and doesn't exist at all before 17763.
 SetDarkTitle(PanelGui) {
-	Attribute := (VerCompare(A_OSVersion, "10.0.18985") >= 0) ? 20
-		: (VerCompare(A_OSVersion, "10.0.17763") >= 0) ? 19
-		: 0
-	if Attribute {
-		SetDwmWindowAttribute(PanelGui.Hwnd, Attribute, true)
-	}
+  Attribute := (VerCompare(A_OSVersion, "10.0.18985") >= 0) ? 20
+    : (VerCompare(A_OSVersion, "10.0.17763") >= 0) ? 19
+    : 0
+  if Attribute {
+    SetDwmWindowAttribute(PanelGui.Hwnd, Attribute, true)
+  }
 }
 
 ; Dark context menus for this process, through two uxtheme exports that have no names --
 ; ordinal 135 is SetPreferredAppMode (1 = AllowDark) and 136 is FlushMenuThemes. Being
 ; undocumented, every step is checked rather than assumed; the worst case is light menus.
 SetDarkMenu() {
-	Uxtheme := DllCall("GetModuleHandleW", "wstr", "uxtheme", "ptr")
-	if !Uxtheme {
-		return
-	}
-	SetPreferredAppMode := DllCall("GetProcAddress", "ptr", Uxtheme, "ptr", 135, "ptr")
-	FlushMenuThemes := DllCall("GetProcAddress", "ptr", Uxtheme, "ptr", 136, "ptr")
-	if (!SetPreferredAppMode || !FlushMenuThemes) {
-		return
-	}
-	DllCall(SetPreferredAppMode, "int", 1)
-	DllCall(FlushMenuThemes)
+  Uxtheme := DllCall("GetModuleHandleW", "wstr", "uxtheme", "ptr")
+  if !Uxtheme {
+    return
+  }
+  SetPreferredAppMode := DllCall("GetProcAddress", "ptr", Uxtheme, "ptr", 135, "ptr")
+  FlushMenuThemes := DllCall("GetProcAddress", "ptr", Uxtheme, "ptr", 136, "ptr")
+  if (!SetPreferredAppMode || !FlushMenuThemes) {
+    return
+  }
+  DllCall(SetPreferredAppMode, "int", 1)
+  DllCall(FlushMenuThemes)
 }
 
 ;--------------------------------------------------------
@@ -371,22 +371,22 @@ DWMWCP_ROUND := 2
 ;
 ; The window has to be shown already when this is called.
 ApplyAppSwitcherFrame(PanelGui, Inset := "") {
-	; No open/close animation on a panel that appears and disappears with a keypress. (This is
-	; what `SetBorderless` set, and it's kept for behavioural parity with it.)
-	SetDwmWindowAttribute(PanelGui.Hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, true)
-	; Rounded corners, and the translucent 1px outer border along with them. DWMWCP_ROUND's
-	; radius is 8 epx, which is the radius the real Alt+Tab panel has.
-	if (VerCompare(A_OSVersion, "10.0.22000") >= 0) {
-		SetDwmWindowAttribute(PanelGui.Hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND)
-	}
-	Rect := Buffer(16, 0)
-	DllCall("GetWindowRect", "ptr", PanelGui.Hwnd, "ptr", Rect)
-	Horizontal := Inset = "" ? NumGet(Rect, 8, "int") - NumGet(Rect, 0, "int") : Inset
-	Vertical := Inset = "" ? NumGet(Rect, 12, "int") - NumGet(Rect, 4, "int") : Inset
-	; struct MARGINS { int cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight; }
-	Margins := Buffer(16, 0)
-	NumPut("int", Horizontal, "int", Horizontal, "int", Vertical, "int", Vertical, Margins)
-	DllCall("dwmapi\DwmExtendFrameIntoClientArea", "ptr", PanelGui.Hwnd, "ptr", Margins)
+  ; No open/close animation on a panel that appears and disappears with a keypress. (This is
+  ; what `SetBorderless` set, and it's kept for behavioural parity with it.)
+  SetDwmWindowAttribute(PanelGui.Hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, true)
+  ; Rounded corners, and the translucent 1px outer border along with them. DWMWCP_ROUND's
+  ; radius is 8 epx, which is the radius the real Alt+Tab panel has.
+  if (VerCompare(A_OSVersion, "10.0.22000") >= 0) {
+    SetDwmWindowAttribute(PanelGui.Hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND)
+  }
+  Rect := Buffer(16, 0)
+  DllCall("GetWindowRect", "ptr", PanelGui.Hwnd, "ptr", Rect)
+  Horizontal := Inset = "" ? NumGet(Rect, 8, "int") - NumGet(Rect, 0, "int") : Inset
+  Vertical := Inset = "" ? NumGet(Rect, 12, "int") - NumGet(Rect, 4, "int") : Inset
+  ; struct MARGINS { int cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight; }
+  Margins := Buffer(16, 0)
+  NumPut("int", Horizontal, "int", Horizontal, "int", Vertical, "int", Vertical, Margins)
+  DllCall("dwmapi\DwmExtendFrameIntoClientArea", "ptr", PanelGui.Hwnd, "ptr", Margins)
 }
 
 ;--------------------------------------------------------
@@ -426,135 +426,135 @@ AppSwitcherSelectedImage := ""
 AppSwitcherUnselectedImage := ""
 
 EnsureAppSwitcherImages() {
-	global AppSwitcherImageKey, AppSwitcherSelectedImage, AppSwitcherUnselectedImage
-	Dark := DarkModeEnabled()
-	Accent := SelectionAccentColor(Dark)
-	Inner := ItemSurfaceColor(Dark)
-	; "" means leave the image transparent; see the note above.
-	Plate := AppSwitcherPanelIsAcrylic() ? "" : PanelSurfaceColor(Dark)
-	Key := Format("{:d}-{:06X}-{:06X}-{}-{:d}", Dark ? 1 : 0, Accent, Inner
-		, Plate = "" ? "acrylic" : Format("{:06X}", Plate), A_ScreenDPI)
-	if (Key = AppSwitcherImageKey) {
-		return
-	}
-	Size := ScaleToPixels(AppSwitcherStyle.SelectionBoxSize)
-	Selected := AppSwitcherImageDir "selected-" Key ".png"
-	Unselected := AppSwitcherImageDir "unselected-" Key ".png"
-	try {
-		if !DirExist(AppSwitcherImageDir) {
-			DirCreate(AppSwitcherImageDir)
-		}
-		WriteSelectionImage(Selected, Size, Plate, Accent, Inner)
-		WritePlateImage(Unselected, Size, Plate)
-	} catch {
-		; A_Temp not being writable shouldn't be fatal; fall through to the check below.
-	}
-	; None of the GDI+ calls report failure, and DirCreate can throw, so confirm the files are
-	; actually there before caching the key. Caching it regardless would mean a single failed
-	; write left the switcher permanently pointing Picture controls at files that don't exist.
-	if (!FileExist(Selected) || !FileExist(Unselected)) {
-		return
-	}
-	AppSwitcherSelectedImage := Selected
-	AppSwitcherUnselectedImage := Unselected
-	AppSwitcherImageKey := Key
+  global AppSwitcherImageKey, AppSwitcherSelectedImage, AppSwitcherUnselectedImage
+  Dark := DarkModeEnabled()
+  Accent := SelectionAccentColor(Dark)
+  Inner := ItemSurfaceColor(Dark)
+  ; "" means leave the image transparent; see the note above.
+  Plate := AppSwitcherPanelIsAcrylic() ? "" : PanelSurfaceColor(Dark)
+  Key := Format("{:d}-{:06X}-{:06X}-{}-{:d}", Dark ? 1 : 0, Accent, Inner
+    , Plate = "" ? "acrylic" : Format("{:06X}", Plate), A_ScreenDPI)
+  if (Key = AppSwitcherImageKey) {
+    return
+  }
+  Size := ScaleToPixels(AppSwitcherStyle.SelectionBoxSize)
+  Selected := AppSwitcherImageDir "selected-" Key ".png"
+  Unselected := AppSwitcherImageDir "unselected-" Key ".png"
+  try {
+    if !DirExist(AppSwitcherImageDir) {
+      DirCreate(AppSwitcherImageDir)
+    }
+    WriteSelectionImage(Selected, Size, Plate, Accent, Inner)
+    WritePlateImage(Unselected, Size, Plate)
+  } catch {
+    ; A_Temp not being writable shouldn't be fatal; fall through to the check below.
+  }
+  ; None of the GDI+ calls report failure, and DirCreate can throw, so confirm the files are
+  ; actually there before caching the key. Caching it regardless would mean a single failed
+  ; write left the switcher permanently pointing Picture controls at files that don't exist.
+  if (!FileExist(Selected) || !FileExist(Unselected)) {
+    return
+  }
+  AppSwitcherSelectedImage := Selected
+  AppSwitcherUnselectedImage := Unselected
+  AppSwitcherImageKey := Key
 }
 
 ; An unselected item gets no treatment at all, matching Windows, where selection is the only
 ; thing that distinguishes one card from another. The image is still drawn -- as bare panel, the
 ; same size as the selected one -- so that the two can be swapped without moving anything.
 WritePlateImage(Path, Size, Plate) {
-	Bitmap := CreateGdipBitmap(Size, Plate)
-	SaveGdipBitmapAsPng(Bitmap, Path)
-	DllCall("gdiplus\GdipDisposeImage", "ptr", Bitmap)
+  Bitmap := CreateGdipBitmap(Size, Plate)
+  SaveGdipBitmapAsPng(Bitmap, Path)
+  DllCall("gdiplus\GdipDisposeImage", "ptr", Bitmap)
 }
 
 WriteSelectionImage(Path, Size, Plate, AccentColor, InnerColor) {
-	Bitmap := CreateGdipBitmap(Size, Plate)
-	DllCall("gdiplus\GdipGetImageGraphicsContext", "ptr", Bitmap, "ptr*", &Graphics := 0)
-	; SmoothingModeAntiAlias, PixelOffsetModeHighQuality.
-	DllCall("gdiplus\GdipSetSmoothingMode", "ptr", Graphics, "int", 4)
-	DllCall("gdiplus\GdipSetPixelOffsetMode", "ptr", Graphics, "int", 2)
+  Bitmap := CreateGdipBitmap(Size, Plate)
+  DllCall("gdiplus\GdipGetImageGraphicsContext", "ptr", Bitmap, "ptr*", &Graphics := 0)
+  ; SmoothingModeAntiAlias, PixelOffsetModeHighQuality.
+  DllCall("gdiplus\GdipSetSmoothingMode", "ptr", Graphics, "int", 4)
+  DllCall("gdiplus\GdipSetPixelOffsetMode", "ptr", Graphics, "int", 2)
 
-	OuterRadius := ScaleToPixels(AppSwitcherStyle.SelectionOuterRadius)
-	AccentThickness := ScaleToPixels(AppSwitcherStyle.SelectionAccentThickness)
-	InnerThickness := ScaleToPixels(AppSwitcherStyle.SelectionInnerThickness)
-	; Outermost first: the accent ring flush with the image edge, then the dark stroke just
-	; inside it. Both are opaque; Windows' are too.
-	StrokeRoundedRectangle(Graphics, Size, OuterRadius, 0, AccentThickness, 0xFF000000 | AccentColor)
-	StrokeRoundedRectangle(Graphics, Size, OuterRadius, AccentThickness, InnerThickness, 0xFF000000 | InnerColor)
+  OuterRadius := ScaleToPixels(AppSwitcherStyle.SelectionOuterRadius)
+  AccentThickness := ScaleToPixels(AppSwitcherStyle.SelectionAccentThickness)
+  InnerThickness := ScaleToPixels(AppSwitcherStyle.SelectionInnerThickness)
+  ; Outermost first: the accent ring flush with the image edge, then the dark stroke just
+  ; inside it. Both are opaque; Windows' are too.
+  StrokeRoundedRectangle(Graphics, Size, OuterRadius, 0, AccentThickness, 0xFF000000 | AccentColor)
+  StrokeRoundedRectangle(Graphics, Size, OuterRadius, AccentThickness, InnerThickness, 0xFF000000 | InnerColor)
 
-	SaveGdipBitmapAsPng(Bitmap, Path)
-	DllCall("gdiplus\GdipDeleteGraphics", "ptr", Graphics)
-	DllCall("gdiplus\GdipDisposeImage", "ptr", Bitmap)
+  SaveGdipBitmapAsPng(Bitmap, Path)
+  DllCall("gdiplus\GdipDeleteGraphics", "ptr", Graphics)
+  DllCall("gdiplus\GdipDisposeImage", "ptr", Bitmap)
 }
 
 ; `Inset` is how far this stroke's *outer* edge sits from the image's edge, so the strokes can
 ; be described the way they were measured: from the outside in.
 StrokeRoundedRectangle(Graphics, Size, OuterRadius, Inset, Thickness, ARGB) {
-	if (Thickness <= 0) {
-		return
-	}
-	; A GDI+ pen straddles its path, so the path runs half a stroke inside the edge it covers.
-	Offset := Inset + Thickness / 2
-	DllCall("gdiplus\GdipCreatePen1", "uint", ARGB, "float", Thickness, "int", 2, "ptr*", &Pen := 0)
-	DllCall("gdiplus\GdipCreatePath", "int", 0, "ptr*", &Path := 0)
-	AddRoundedRectanglePath(Path, Offset, Offset, Size - 2 * Offset, Size - 2 * Offset, OuterRadius - Offset)
-	DllCall("gdiplus\GdipDrawPath", "ptr", Graphics, "ptr", Pen, "ptr", Path)
-	DllCall("gdiplus\GdipDeletePath", "ptr", Path)
-	DllCall("gdiplus\GdipDeletePen", "ptr", Pen)
+  if (Thickness <= 0) {
+    return
+  }
+  ; A GDI+ pen straddles its path, so the path runs half a stroke inside the edge it covers.
+  Offset := Inset + Thickness / 2
+  DllCall("gdiplus\GdipCreatePen1", "uint", ARGB, "float", Thickness, "int", 2, "ptr*", &Pen := 0)
+  DllCall("gdiplus\GdipCreatePath", "int", 0, "ptr*", &Path := 0)
+  AddRoundedRectanglePath(Path, Offset, Offset, Size - 2 * Offset, Size - 2 * Offset, OuterRadius - Offset)
+  DllCall("gdiplus\GdipDrawPath", "ptr", Graphics, "ptr", Pen, "ptr", Path)
+  DllCall("gdiplus\GdipDeletePath", "ptr", Path)
+  DllCall("gdiplus\GdipDeletePen", "ptr", Pen)
 }
 
 AddRoundedRectanglePath(Path, X, Y, Width, Height, Radius) {
-	Diameter := Min(2 * Radius, Width, Height)
-	if (Diameter <= 0) {
-		DllCall("gdiplus\GdipAddPathRectangle", "ptr", Path, "float", X, "float", Y, "float", Width, "float", Height)
-		return
-	}
-	; Four quarter-circles, starting at the top left and going clockwise.
-	DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X, "float", Y, "float", Diameter, "float", Diameter, "float", 180, "float", 90)
-	DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X + Width - Diameter, "float", Y, "float", Diameter, "float", Diameter, "float", 270, "float", 90)
-	DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X + Width - Diameter, "float", Y + Height - Diameter, "float", Diameter, "float", Diameter, "float", 0, "float", 90)
-	DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X, "float", Y + Height - Diameter, "float", Diameter, "float", Diameter, "float", 90, "float", 90)
-	DllCall("gdiplus\GdipClosePathFigure", "ptr", Path)
+  Diameter := Min(2 * Radius, Width, Height)
+  if (Diameter <= 0) {
+    DllCall("gdiplus\GdipAddPathRectangle", "ptr", Path, "float", X, "float", Y, "float", Width, "float", Height)
+    return
+  }
+  ; Four quarter-circles, starting at the top left and going clockwise.
+  DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X, "float", Y, "float", Diameter, "float", Diameter, "float", 180, "float", 90)
+  DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X + Width - Diameter, "float", Y, "float", Diameter, "float", Diameter, "float", 270, "float", 90)
+  DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X + Width - Diameter, "float", Y + Height - Diameter, "float", Diameter, "float", Diameter, "float", 0, "float", 90)
+  DllCall("gdiplus\GdipAddPathArc", "ptr", Path, "float", X, "float", Y + Height - Diameter, "float", Diameter, "float", Diameter, "float", 90, "float", 90)
+  DllCall("gdiplus\GdipClosePathFigure", "ptr", Path)
 }
 
 ; `Plate` is the colour to fill the bitmap with, or "" to leave it transparent.
 CreateGdipBitmap(Size, Plate := "") {
-	StartGdiplus()
-	static PixelFormat32bppARGB := 0x26200A
-	DllCall("gdiplus\GdipCreateBitmapFromScan0", "int", Size, "int", Size, "int", 0, "int", PixelFormat32bppARGB, "ptr", 0, "ptr*", &Bitmap := 0)
-	if (Plate != "") {
-		DllCall("gdiplus\GdipGetImageGraphicsContext", "ptr", Bitmap, "ptr*", &Graphics := 0)
-		DllCall("gdiplus\GdipGraphicsClear", "ptr", Graphics, "uint", 0xFF000000 | Plate)
-		DllCall("gdiplus\GdipDeleteGraphics", "ptr", Graphics)
-	}
-	return Bitmap
+  StartGdiplus()
+  static PixelFormat32bppARGB := 0x26200A
+  DllCall("gdiplus\GdipCreateBitmapFromScan0", "int", Size, "int", Size, "int", 0, "int", PixelFormat32bppARGB, "ptr", 0, "ptr*", &Bitmap := 0)
+  if (Plate != "") {
+    DllCall("gdiplus\GdipGetImageGraphicsContext", "ptr", Bitmap, "ptr*", &Graphics := 0)
+    DllCall("gdiplus\GdipGraphicsClear", "ptr", Graphics, "uint", 0xFF000000 | Plate)
+    DllCall("gdiplus\GdipDeleteGraphics", "ptr", Graphics)
+  }
+  return Bitmap
 }
 
 SaveGdipBitmapAsPng(Bitmap, Path) {
-	static PngEncoder := ""
-	if (PngEncoder = "") {
-		PngEncoder := Buffer(16, 0)
-		DllCall("ole32\CLSIDFromString", "wstr", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "ptr", PngEncoder)
-	}
-	DllCall("gdiplus\GdipSaveImageToFile", "ptr", Bitmap, "wstr", Path, "ptr", PngEncoder, "ptr", 0)
+  static PngEncoder := ""
+  if (PngEncoder = "") {
+    PngEncoder := Buffer(16, 0)
+    DllCall("ole32\CLSIDFromString", "wstr", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "ptr", PngEncoder)
+  }
+  DllCall("gdiplus\GdipSaveImageToFile", "ptr", Bitmap, "wstr", Path, "ptr", PngEncoder, "ptr", 0)
 }
 
 ; GDI+ is only ever started, never shut down: the images may be regenerated at any point in the
 ; script's life, and the process ending is what releases it.
 StartGdiplus() {
-	static Token := 0
-	if Token {
-		return Token
-	}
-	if !DllCall("GetModuleHandle", "str", "gdiplus", "ptr") {
-		DllCall("LoadLibrary", "str", "gdiplus", "ptr")
-	}
-	; GdiplusStartupInput: version, debug callback, suppress background thread, suppress
-	; external codecs. Only the version matters to us.
-	StartupInput := Buffer(A_PtrSize = 8 ? 24 : 16, 0)
-	NumPut("uint", 1, StartupInput, 0)
-	DllCall("gdiplus\GdiplusStartup", "uptr*", &Token, "ptr", StartupInput, "ptr", 0)
-	return Token
+  static Token := 0
+  if Token {
+    return Token
+  }
+  if !DllCall("GetModuleHandle", "str", "gdiplus", "ptr") {
+    DllCall("LoadLibrary", "str", "gdiplus", "ptr")
+  }
+  ; GdiplusStartupInput: version, debug callback, suppress background thread, suppress
+  ; external codecs. Only the version matters to us.
+  StartupInput := Buffer(A_PtrSize = 8 ? 24 : 16, 0)
+  NumPut("uint", 1, StartupInput, 0)
+  DllCall("gdiplus\GdiplusStartup", "uptr*", &Token, "ptr", StartupInput, "ptr", 0)
+  return Token
 }

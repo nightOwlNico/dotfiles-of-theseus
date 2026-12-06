@@ -18,7 +18,7 @@ Each utility is lightning fast, compliments each other, and integrates smoothly 
 - <kbd>Escape</kbd> to cancel
 - Filters reliably, including the windows Windows makes awkward: UWP apps such as Settings
   and the Microsoft Store, and — when running as administrator — elevated ones such as Task Manager
-- Matches windows by *logical application*, not by process
+- Matches windows by _logical application_, not by process
   - The windows of an installed PWA stay separate from the browser's own windows, even though they share `chrome.exe`. See [Logical applications](#logical-applications).
 - ✨ Uses the native Windows window switching UI ✨
   - This means it looks and behaves exactly like the native window switcher
@@ -53,9 +53,9 @@ They're designed to be used together, though, so the simplest thing is to instal
 
 If you only want one of them, the files each needs are:
 
-| Utility | Files |
-| --- | --- |
-| Window Switcher | `window-switcher.ahk`, `logical-app.ahk` |
+| Utility              | Files                                                           |
+| -------------------- | --------------------------------------------------------------- |
+| Window Switcher      | `window-switcher.ahk`, `logical-app.ahk`                        |
 | Application Switcher | `app-switcher.ahk`, `app-switcher-style.ahk`, `logical-app.ahk` |
 
 `logical-app.ahk` is shared by both, and must sit in the same directory as the script that
@@ -80,14 +80,14 @@ Put the scripts somewhere permanent first, since moving or renaming them breaks 
 keep the extracted folder together: `logical-app.ahk` has to stay next to the switcher
 scripts, and the app switcher also needs `app-switcher-style.ahk`.
 
-Then open Task Scheduler and choose **Create Task...** — not *Create Basic Task*, whose
+Then open Task Scheduler and choose **Create Task...** — not _Create Basic Task_, whose
 wizard can't set most of what follows.
 
 **General**
 
 - Name: anything. `Start Both Window and App Switcher (as Admin)` says what it does.
-- Leave **Run only when user is logged on** selected. The alternative, *Run whether user is
-  logged on or not*, runs the scripts in a session with no desktop, where they can neither
+- Leave **Run only when user is logged on** selected. The alternative, _Run whether user is
+  logged on or not_, runs the scripts in a session with no desktop, where they can neither
   see the keyboard nor draw a panel.
 - Check **Run with highest privileges**. This is the setting the whole task exists for.
 - Configure for: the newest Windows offered.
@@ -95,7 +95,7 @@ wizard can't set most of what follows.
 **Triggers > New...**
 
 - Begin the task: **At log on**, for your own account.
-- Optionally set *Delay task for* to 30 seconds, so it isn't racing the shell while Windows
+- Optionally set _Delay task for_ to 30 seconds, so it isn't racing the shell while Windows
   is still starting up.
 
 **Actions > New...**
@@ -107,19 +107,19 @@ wizard can't set most of what follows.
   The `v2` folder tracks whichever v2 release is current, so the task keeps working across
   AutoHotkey updates. Pointing the action straight at the `.ahk` instead relies on the file
   association, which is the flakier of the two.
-- Add arguments: `"C:\path\to\start-both-window-and-app-switcher.ahk"` — *with* the quotes,
+- Add arguments: `"C:\path\to\start-both-window-and-app-switcher.ahk"` — _with_ the quotes,
   since the path may contain spaces.
-- Start in: `C:\path\to` — *without* quotes. This field rejects them, and that's a common
+- Start in: `C:\path\to` — _without_ quotes. This field rejects them, and that's a common
   reason for a task that looks like it ran and did nothing.
 
 **Conditions**
 
-- Clear *Start the task only if the computer is on AC power*. Left checked, booting a laptop
+- Clear _Start the task only if the computer is on AC power_. Left checked, booting a laptop
   on battery gets you no switchers at all, and nothing on screen to say why.
 
 Nothing in the **Settings** tab needs changing, including the two settings that sound as
-though they would stop the switchers: *Stop the task if it runs longer than 3 days*, and
-*Stop if the computer switches to battery power* over in Conditions. Both are checked by
+though they would stop the switchers: _Stop the task if it runs longer than 3 days_, and
+_Stop if the computer switches to battery power_ over in Conditions. Both are checked by
 default, and neither reaches the switchers.
 
 What the task runs is the launcher. The launcher starts `app-switcher.ahk` and
@@ -134,12 +134,12 @@ the box above it is clear and greying a box doesn't clear it: you'd tick the AC 
 re-enable it, clear it, then clear the AC box again.)
 
 That all changes if the task points straight at `window-switcher.ahk` or `app-switcher.ahk`
-instead of at the launcher. Then the switcher *is* the task's process, both settings do end
+instead of at the launcher. Then the switcher _is_ the task's process, both settings do end
 it, and for the window switcher that arrives as a kill — the case under
 [Known Issues](#window-switcher-1) that leaves hidden windows hidden. Clear both if the task
 is set up that way.
 
-One default worth keeping is *Allow task to be run on demand*, which leaves
+One default worth keeping is _Allow task to be run on demand_, which leaves
 `schtasks /run /tn "<task name>"` able to restart both switchers, elevated and without a
 prompt — convenient while editing them.
 
@@ -148,7 +148,7 @@ prompt — convenient while editing them.
 Both utilities need to answer the same question: which windows belong to the same application?
 
 "One process" is the wrong answer. A browser spreads its windows across several processes,
-and — more awkwardly — an installed PWA runs under the *same* `chrome.exe` as the browser
+and — more awkwardly — an installed PWA runs under the _same_ `chrome.exe` as the browser
 itself, so grouping by executable lumps Google Chat, Google Meet and Chrome together.
 
 Windows already has an identity for this: the **Application User Model ID** (AUMID). It's what
@@ -162,20 +162,20 @@ that don't publish one:
 
 For example, on one machine:
 
-| Window | AUMID | Logical application |
-| --- | --- | --- |
-| Chrome (any number of windows) | `Chrome` | Google Chrome |
-| Google Chat PWA | `Chrome._crx_pommaclcbflboakcipcmmndhcj` | Google Chat |
-| Google Meet PWA | `Chrome._crx_kjgfgldnnffkjfagphfepbbdan` | Google Meet |
-| VS Code | *(none)* | `exe:...\code.exe` |
-| Explorer | *(none)* | `exe:c:\windows\explorer.exe` |
+| Window                         | AUMID                                    | Logical application           |
+| ------------------------------ | ---------------------------------------- | ----------------------------- |
+| Chrome (any number of windows) | `Chrome`                                 | Google Chrome                 |
+| Google Chat PWA                | `Chrome._crx_pommaclcbflboakcipcmmndhcj` | Google Chat                   |
+| Google Meet PWA                | `Chrome._crx_kjgfgldnnffkjfagphfepbbdan` | Google Meet                   |
+| VS Code                        | _(none)_                                 | `exe:...\code.exe`            |
+| Explorer                       | _(none)_                                 | `exe:c:\windows\explorer.exe` |
 
 This is generic — nothing in the code knows about Chrome specifically — so Edge PWAs and
 anything else that publishes an AUMID are separated the same way.
 
 ### Names and icons
 
-Installed PWAs publish a distinct AUMID but, at least in Chrome's case, their windows *don't*
+Installed PWAs publish a distinct AUMID but, at least in Chrome's case, their windows _don't_
 publish a name or icon for themselves, so they'd all be labelled "Google Chrome". The taskbar
 gets its names from shortcuts, so that's where these look too. The fallback chains are:
 
@@ -187,7 +187,7 @@ then `ProductName` → the window title → the executable's filename.
 publishing the same AUMID → the window's own icon → the executable's icon.
 
 The executable's version info is preferred over the window title because window titles name the
-*document*, not the application. The shortcut index is built once in the background shortly after
+_document_, not the application. The shortcut index is built once in the background shortly after
 the app switcher starts (scanning the Start Menu takes about a second). When an unrecognized AUMID
 shows up it schedules a rescan — in the background, and at most once every five minutes — so newly
 installed apps get picked up on the next <kbd>Alt+Tab</kbd> rather than stalling the current one.
@@ -202,7 +202,7 @@ application's identity.
 ## How the two switchers share Alt+Tab
 
 The application switcher takes over the physical <kbd>Alt+Tab</kbd>. The window switcher works by
-*synthesizing* <kbd>Alt+Tab</kbd> to bring up the native task switcher, after hiding the windows
+_synthesizing_ <kbd>Alt+Tab</kbd> to bring up the native task switcher, after hiding the windows
 that don't belong to the current application. Those two facts have to be reconciled, or the
 window switcher would trigger the application switcher every time.
 
@@ -217,7 +217,7 @@ Two mechanisms handle it:
   builds, so this works between the two separate scripts.
   (Verified: a level-0 synthetic <kbd>Alt+Tab</kbd> opens the native switcher and never fires the
   hotkey, while a level-1 one fires the hotkey and is swallowed.)
-- **A named mutex.** Send levels don't help with the *physical* <kbd>Tab</kbd> presses you make to
+- **A named mutex.** Send levels don't help with the _physical_ <kbd>Tab</kbd> presses you make to
   cycle through the native switcher once it's open — those are indistinguishable from asking for the
   application switcher. So while the window switcher has the native switcher open, it holds a named
   mutex, and the application switcher passes <kbd>Tab</kbd> straight through instead of opening its
@@ -233,10 +233,10 @@ Two mechanisms handle it:
   - ❌ I don't know of any way to hide windows from the task switcher without hiding them from the taskbar.
 - Some windows are not hidden from the task switcher, such as the Task Manager, due to permission errors.
   - 🛡️✅ Running as administrator fixes this.
-- If the script is *killed* mid-<kbd>Alt+`</kbd> (End Task, or a crash), the windows it hid stay
-  hidden from the taskbar and <kbd>Alt+Tab</kbd> until they are recreated. Both mechanisms it uses
-  — `ITaskbarList::DeleteTab` and the shell view's "show in switchers" flag — outlive the process
-  that set them, and a killed process runs neither its `finally` nor its `OnExit` handler. Exiting
+- If the script is _killed_ mid-<kbd>Alt+`</kbd> (End Task, or a crash), the windows it hid stay
+hidden from the taskbar and <kbd>Alt+Tab</kbd> until they are recreated. Both mechanisms it uses
+— `ITaskbarList::DeleteTab`and the shell view's "show in switchers" flag — outlive the process
+that set them, and a killed process runs neither its`finally`nor its`OnExit` handler. Exiting
   the script normally restores everything, as does replacing it by running the launcher again.
 
 ### Both
@@ -248,7 +248,7 @@ Two mechanisms handle it:
   - The apps this comes up with are the ones that quietly run elevated: **Task Manager**, Registry Editor,
     Event Viewer, Services, Disk Management and the other management consoles, installers, UAC prompts,
     and any terminal or editor started with "Run as administrator".
-  - Switching *to* such an app works fine. It's only switching *away* from one that doesn't, which is why
+  - Switching _to_ such an app works fine. It's only switching _away_ from one that doesn't, which is why
     this tends to be noticed as "Alt+Tab is broken in Task Manager" rather than as a permissions problem.
   - 🛡️✅ Running the scripts as administrator fixes it — see [Running on Startup](#running-on-startup),
     which sets that up without a UAC prompt at every logon. When they aren't elevated, the tray icon's
@@ -262,7 +262,7 @@ Two mechanisms handle it:
 - More apps than fit on screen are dropped rather than scrolled. The panel wraps into a grid
   sized to the monitor's work area, and if even a full grid can't hold every app, the least
   recently used ones are left out. Windows scrolls its switcher instead.
-- On a multi-monitor setup with *different* scaling per monitor, the panel is sized for the
+- On a multi-monitor setup with _different_ scaling per monitor, the panel is sized for the
   primary monitor's DPI, since that is the only DPI AutoHotkey reports (`A_ScreenDPI`). The
   panel opens on the monitor holding the active window, so this shows up as a panel scaled
   wrongly rather than one in the wrong place.
@@ -305,7 +305,6 @@ It's unfortunate, since the app switcher is the one that has dependencies that I
 - [ ] Create GitHub release
 - [ ] Simplify installation instructions
 - [ ] Customize tray icons (both scripts currently use AutoHotkey's default icon; any custom icon should still read as an AutoHotkey script)
-
 
 ## Development
 

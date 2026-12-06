@@ -1,10 +1,13 @@
 # Fastfetch
+
 https://github.com/fastfetch-cli/fastfetch
 
 ## Installation
+
 https://github.com/fastfetch-cli/fastfetch#installation
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
+
 https://github.com/fastfetch-cli/fastfetch#linux
 
 <!--
@@ -31,6 +34,7 @@ sudo apt install fastfetch
 ```
 
 ### Windows - PowerShell
+
 https://github.com/fastfetch-cli/fastfetch#windows
 
 ```powershell
@@ -99,7 +103,7 @@ The ~/.config/fastfetch directory must exist before creating
 the symbolic link.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 mkdir --parents "$HOME/.config/fastfetch"
@@ -119,7 +123,7 @@ New-Item -ItemType Directory -Path "$HOME\.config\fastfetch" -Force
 New-Item -ItemType SymbolicLink -Path "$HOME\.config\fastfetch\config.jsonc" -Target "$HOME\dotfiles-of-theseus\environments\shared\fastfetch.jsonc"
 ```
 
-<!-- 
+<!--
 Both symlinking commands intentionally omit overwrite flags.
 Existing destination files, directories, and symbolic links must not
 be automatically replaced.

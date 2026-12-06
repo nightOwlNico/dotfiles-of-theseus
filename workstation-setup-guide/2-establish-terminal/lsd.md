@@ -1,13 +1,17 @@
 # LSD
+
 https://github.com/lsd-rs/lsd
 
 ## Installation
+
 https://github.com/lsd-rs/lsd#installing-with-a-package-manager
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
+
 Ubuntu 23.04 (or later) --> apt
 
 ### Windows - PowerShell
+
 Windows --> winget
 
 ## Symlinking
@@ -59,7 +63,7 @@ configuration reload watcher is necessary.
 The ~/.config/lsd directory must exist before creating the symbolic link.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 ```zsh
 mkdir --parents "$HOME/.config/lsd"
@@ -79,7 +83,7 @@ New-Item -ItemType Directory -Path "$HOME\.config\lsd" -Force
 New-Item -ItemType SymbolicLink -Path "$HOME\.config\lsd\config.yaml" -Target "$HOME\dotfiles-of-theseus\environments\shared\lsd.yaml"
 ```
 
-<!-- 
+<!--
 Both symlinking commands intentionally omit overwrite flags.
 Existing destination files, directories, and symbolic links must not
 be automatically replaced.

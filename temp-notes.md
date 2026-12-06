@@ -1,8 +1,9 @@
-# Pop!_OS + Zsh
+# Pop!\_OS + Zsh
 
 # Windows + PowerShell
 
 ## Starred Repos
+
 ```
 https://github.com/imbushuo/mac-precision-touchpad
 

@@ -1,11 +1,13 @@
 # Worktrunk
+
 https://github.com/max-sixty/worktrunk
 https://worktrunk.dev/
 
 ## Installation
+
 https://worktrunk.dev/#install
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 Install using Cargo (requires Rust and Cargo to be installed):
 
@@ -39,6 +41,7 @@ https://worktrunk.dev/#install
 -->
 
 ## Shell Integration
+
 https://worktrunk.dev/shell-integration/
 https://worktrunk.dev/config/#manual-setup
 
@@ -54,7 +57,7 @@ This avoids unnecessary modifications to the shell configurations.
 Restart the shell after installing Worktrunk.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
 Ensure the following is included in `.zshrc`:
 
@@ -132,9 +135,9 @@ The destination's parent directory must exist before creating
 the symbolic link.
 -->
 
-### Pop!_OS - Zsh
+### Pop!\_OS - Zsh
 
-TODO: Establish the Pop!_OS Worktrunk configuration.
+TODO: Establish the Pop!\_OS Worktrunk configuration.
 
 <!--
 Native configuration destination:

@@ -99,13 +99,11 @@ ln -s ~/dev/the-one-keymap/keymaps-of-power/macos-elven-keymap/karabiner ~/.conf
 According to this [AutoHotkey documentation](https://www.autohotkey.com/docs/v2/FAQ.htm#Startup), you can make your script run automatically every time you start your computer by placing a shortcut in the Startup folder. This method ensures that **all** your keybindings and remappings are automatically loaded and active from the moment Windows boots:
 
 1. **Copy the script file:**
-
    - Navigate to `keymaps-of-power/windows-human-keymap/`
    - Select `autohotkey.ahk` and press `Ctrl + C` to copy it
    - Alternatively, right-click `autohotkey.ahk` and select **Copy**
 
 2. **Place the shortcut in the Startup folder:**
-
    - Press `Win + R` to open the Run dialog
    - Type `shell:startup` and press Enter
    - A Startup folder will open for the current user

@@ -6,7 +6,7 @@
 wezterm config location = C:\Users\Nico\.wezterm.lua
 starship config location = $HOME\.config\starship.toml
 lsd config location = $HOME\.config\lsd\config.yaml
-fastfetch config location = C:\ProgramData\fastfetch\config.jsonc
+fastfetch config location = $HOME\.config\fastfetch\config.jsonc
 worktrunk config location = $env:APPDATA\worktrunk\config.toml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^ Custom Config Locations ^^^^^^^^^^^^^^^^^^^^^^^^^^
 

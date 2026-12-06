@@ -37,6 +37,12 @@
   "[shellscript]": {
     "editor.defaultFormatter": "zovo.zovo-shell-formatter",
   },
+
+  // AutoHotkey v2
+  "AutoHotkey2.InterpreterPath": "C:/Users/Nico/AppData/Local/Programs/AutoHotkey/v2/AutoHotkey64.exe",
+  "[ahk2]": {
+    "editor.defaultFormatter": "thqby.vscode-autohotkey2-lsp",
+  },
   // ^^^^^^^^^^^^^^^^^^^^Formatting^^^^^^^^^^^^^^^^^^^^
   "editor.glyphMargin": false,
   "[python]": {

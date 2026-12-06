@@ -20,7 +20,7 @@
 
   // PowerShell
   "[powershell]": {
-    "editor.defaultFormatter": "ms-vscode.PowerShell",
+    "editor.defaultFormatter": "ms-vscode.powershell",
   },
 
   // Lua
@@ -36,7 +36,6 @@
   // Shell
   "[shellscript]": {
     "editor.defaultFormatter": "zovo.zovo-shell-formatter",
-    "editor.formatOnSave": false,
   },
   // ^^^^^^^^^^^^^^^^^^^^Formatting^^^^^^^^^^^^^^^^^^^^
   "editor.glyphMargin": false,

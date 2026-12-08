@@ -120,6 +120,11 @@ if is_windows and enable_btop_startup then
 		-- https://github.com/wezterm/wezterm/pull/8197
 		-- https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_pwsh
 		--
+		-- Explicit args replace config.default_prog entirely, ensuring that
+		-- ls runs exactly once, after fastfetch, in this startup tab.
+		-- Other tabs, panes, and windows that use config.default_prog
+		-- continue to run ls normally.
+		--
 		-- Using -Command eliminates the need for WezTerm to determine whether PowerShell is ready
 		-- since PowerShell manages its own initialization and command execution.
 		-- It also eliminates the redundant ls execution that default_prog performs.
@@ -136,6 +141,30 @@ if is_windows and enable_btop_startup then
 				"fastfetch; ls",
 			},
 		})
+		-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+		-- TODO: Once the following WezTerm bug is fixed and the fix is available
+		-- in the installed build, replace PowerShell's -WorkingDirectory argument
+		-- with cwd = [[E:\]] in window:spawn_tab().
+		-- Retain explicit args and -Command for deterministic startup execution.
+		-- https://github.com/wezterm/wezterm/issues/8150
+		-- https://github.com/wezterm/wezterm/pull/8197
+		--
+		-- (once https://github.com/wezterm/wezterm/issues/8150 is fixed use this instead??? :)
+		-- ====================================================================================================
+		-- -- Tab 2: Open the dev shell and run startup commands after profile loading.
+		-- -- Explicit args replace config.default_prog entirely, ensuring that
+		-- -- ls runs exactly once, after fastfetch.
+		-- -- Using -Command avoids injecting commands into an interactive shell.
+		-- local dev_tab = window:spawn_tab({
+		-- 	cwd = [[E:\]],
+		-- 	args = {
+		-- 		"pwsh.exe",
+		-- 		"-NoLogo",
+		-- 		"-NoExit",
+		-- 		"-Command",
+		-- 		"fastfetch; ls",
+		-- 	},
+		-- })
 		-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 		-- Leave the normal dev tab focused

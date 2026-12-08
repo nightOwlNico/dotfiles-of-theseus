@@ -34,14 +34,31 @@ elseif target:find("windows", 1, true) then
 	is_windows = true
 end
 
-if is_windows then
-	-- Use the version-pinned btop4win-LHM distribution included in the dotfiles repository.
-	-- Downloaded from https://github.com/aristocratos/btop4win/releases
-	-- using the "btop4win-LHM-x64.zip" asset (the LHM variant, for LibreHardwareMonitor sensor support).
-	-- Resolve the path relative to the user's home directory for portability across Windows machines.
-	local btop_dir = wezterm.home_dir .. "/dotfiles-of-theseus/subprojects/btop4win-LHM-x64-v1.0.5/btop4win"
+-- Temporarily set to false when upgrading local dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/
+-- btop4win-LHM to latest release version (Windows only)
+local enable_btop_startup = true
 
-	-- Set up the startup window with btop4win/LHM in the first tab,
+if is_windows and enable_btop_startup then
+	-- Use the version-pinned btop4win-LHM distribution included in the dotfiles repository.
+	-- The LHM variant provides LibreHardwareMonitor sensor support.
+	-- https://github.com/aristocratos/btop4win/releases
+	--
+	-- !!! WARNING: DO NOT SIMPLY CHANGE THE VERSION IN THIS PATH !!!
+	-- Before upgrading, relocating, or removing btop4win-LHM:
+	-- 1. Set enable_btop_startup to false and quit all btop4win instances.
+	-- 2. Stop and unregister any lingering R0btop4win kernel driver.
+	-- 3. Verify a clean system state (restart Windows if necessary).
+	-- 4. Update the release path, re-enable startup, and verify the new paths.
+	--
+	-- Follow the complete upgrade procedure before changing this path:
+	-- subprojects/btop4win-LHM-latest-release-location/README.md
+	--
+	-- The kernel driver service name is not version-specific, so a newer
+	-- release may otherwise reuse a driver loaded from an older release.
+	local btop_dir = wezterm.home_dir
+		.. "/dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/v1.0.5/btop4win-LHM-x64/btop4win"
+
+	-- Set up the startup window with btop4win-LHM in the first tab,
 	-- the normal dev shell in the second tab, and leave the dev tab focused
 	wezterm.on("gui-startup", function()
 		-- The executable name that is located inside the directory specified by btop_dir.

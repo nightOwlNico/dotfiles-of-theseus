@@ -119,10 +119,12 @@ if is_windows and enable_btop_startup then
 		-- https://github.com/wezterm/wezterm/issues/8150
 		-- https://github.com/wezterm/wezterm/pull/8197
 		-- https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_pwsh
+		--
 		-- Using -Command eliminates the need for WezTerm to determine whether PowerShell is ready
 		-- since PowerShell manages its own initialization and command execution.
 		-- It also eliminates the redundant ls execution that default_prog performs.
-		-- Use cls to clear the pane before running fastfetch and ls
+		-- Also, no explicit screen clearing is necessary first/anymore (cls command) because startup
+		-- commands are executed before the first interactive prompt is displayed.
 		local dev_tab = window:spawn_tab({
 			args = {
 				"pwsh.exe",
@@ -131,7 +133,7 @@ if is_windows and enable_btop_startup then
 				"-WorkingDirectory",
 				[[E:\]],
 				"-Command",
-				"cls; fastfetch; ls",
+				"fastfetch; ls",
 			},
 		})
 		-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

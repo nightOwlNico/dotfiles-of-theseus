@@ -15,18 +15,25 @@ sudo apt install btop
 
 ### Windows - PowerShell
 
-https://github.com/aristocratos/btop4win/releases/latest
+The version-pinned btop4win-LHM distribution is included in the
+dotfiles-of-theseus repository under:
 
-Download the `btop4win-LHM-x64.zip` asset from the latest release.
+[Subprojects - btop4win-LHM](../../subprojects/btop4win-LHM-latest-release-location/)
 
-Extract the archive so that the executable is located at:
-
-```text
-D:\dev\btop4win-LHM-x64\btop4win\btop4win.exe
-```
+No separate download or extraction is necessary when setting up a
+new workstation from the repository.
 
 Ensure the latest Microsoft Visual C++ x64 Redistributable is installed:
 https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+Ensure Windows Sudo is enabled and configured in Inline mode:
+https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
+
+> [!NOTE]
+> To upgrade to a newer btop4win-LHM release, follow the
+> [release upgrade procedure](../../subprojects/btop4win-LHM-latest-release-location/README.md).
+> Do not simply replace the distribution or change its executable path,
+> as the previous Windows kernel driver may still be loaded.
 
 <!--
 btop4win is distributed in two variants:
@@ -39,14 +46,14 @@ to provide additional hardware monitoring capabilities, including
 GPU monitoring, CPU temperature monitoring, and more accurate
 CPU clock monitoring.
 
-The required LibreHardwareMonitor DLLs are included in the archive.
-Keep the extracted application files together.
+The required LibreHardwareMonitor DLLs are included in the
+distribution. Keep the extracted application files together.
 
 Unlike the standard variant, btop4win-LHM requires Administrator
-privileges to run.
+privileges to run with full hardware monitoring capabilities.
 
 Official release documentation:
-https://github.com/aristocratos/btop4win/releases/latest
+https://github.com/aristocratos/btop4win/releases
 
 LibreHardwareMonitor:
 https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
@@ -54,8 +61,8 @@ https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 LHM C++ integration:
 https://github.com/aristocratos/LHM-CppExport
 
-The installation directory must match the btop_dir variable in the
-Git-managed WezTerm configuration:
+The active release and its installation directory are specified
+by the btop_dir variable in the Git-managed WezTerm configuration:
 
     ~/dotfiles-of-theseus/environments/shared/wezterm.lua
 
@@ -73,13 +80,21 @@ btop
 
 ### Windows - PowerShell
 
+WezTerm automatically launches btop4win-LHM using the release
+specified in its Git-managed configuration:
+
+[wezterm.lua](../../environments/shared/wezterm.lua)
+
+To launch btop4win-LHM manually, navigate to the active release's
+extracted `btop4win` directory and run:
+
 ```powershell
-sudo "D:\dev\btop4win-LHM-x64\btop4win\btop4win.exe"
+sudo.exe .\btop4win.exe
 ```
 
 <!--
 Windows Sudo must be enabled to use the above command.
 
 Official Windows Sudo documentation:
-https://learn.microsoft.com/en-us/windows/sudo/
+https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
 -->

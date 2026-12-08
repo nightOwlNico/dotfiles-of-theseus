@@ -35,16 +35,17 @@ elseif target:find("windows", 1, true) then
 end
 
 if is_windows then
-	-- Download from https://github.com/aristocratos/btop4win/releases (latest release),
-	-- grabbing the "btop4win-LHM-x64.zip" asset (the LHM variant, for LibreHardwareMonitor sensor support),
-	-- then extract it and point this shared path at the extracted "btop4win" folder.
-	local btop_dir = [[D:\dev\btop4win-LHM-x64\btop4win]]
+	-- Use the version-pinned btop4win-LHM distribution included in the dotfiles repository.
+	-- Downloaded from https://github.com/aristocratos/btop4win/releases
+	-- using the "btop4win-LHM-x64.zip" asset (the LHM variant, for LibreHardwareMonitor sensor support).
+	-- Resolve the path relative to the user's home directory for portability across Windows machines.
+	local btop_dir = wezterm.home_dir .. "/dotfiles-of-theseus/subprojects/btop4win-LHM-x64-v1.0.5/btop4win"
 
 	-- Set up the startup window with btop4win/LHM in the first tab,
 	-- the normal dev shell in the second tab, and leave the dev tab focused
 	wezterm.on("gui-startup", function()
 		-- The executable name that is located inside the directory specified by btop_dir.
-		local btop_exe = btop_dir .. [[\btop4win.exe]]
+		local btop_exe = btop_dir .. "/btop4win.exe"
 
 		-- Tab 1: Run btop4win-LHM from its install directory with elevated privileges
 		-- because some LibreHardwareMonitor sensors require administrator access.

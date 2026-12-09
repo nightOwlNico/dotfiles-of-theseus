@@ -14,7 +14,60 @@ https://github.com/fastfetch-cli/fastfetch#linux
 Fastfetch is available through the standard Ubuntu package repositories
 starting with Ubuntu 25.04.
 
-Pop!_OS 24.04 LTS is based on the Ubuntu 24.04 generation
+Pop!_OS 24.04 LTS is based on Ubuntu 24.04 (Noble), so the official
+upstream AMD64 Debian package was installed as a temporary solution.
+
+The commands below were used to install Fastfetch 2.72.0 on Pop!_OS
+24.04 LTS. The system architecture was confirmed to be amd64 using:
+
+    dpkg --print-architecture
+
+Installing the local .deb through APT registers Fastfetch with the
+system package manager without adding a PPA or any additional
+APT repositories. The downloaded installer can be deleted afterward.
+
+The upstream package does not receive new releases automatically
+through APT while no suitable repository version is available.
+-->
+
+#### Pop!\_OS 24.04 LTS - Temporary Installation
+
+```zsh
+cd "$HOME/Downloads"
+curl -fLO https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-amd64.deb
+sudo apt install ./fastfetch-linux-amd64.deb
+rm fastfetch-linux-amd64.deb
+```
+
+#### Pop!\_OS 26.04 LTS - Native APT Installation
+
+<!--
+After upgrading to Pop!_OS 26.04 LTS, remove the previously installed
+upstream Debian package before installing Fastfetch from the native
+APT repositories. This avoids retaining the upstream version if it
+is newer than the version provided by the distribution.
+
+The purge command can also be used independently to uninstall the
+upstream package on Pop!_OS 24.04 LTS.
+
+Purging Fastfetch does not remove the user-managed configuration or
+symbolic link in ~/.config/fastfetch/.
+
+Once installed from the native repositories, Fastfetch is eligible
+for updates through the normal APT system update process.
+-->
+
+```zsh
+sudo apt purge fastfetch
+sudo apt update
+sudo apt install fastfetch
+```
+
+<!--
+Verify that the installed version is available from the configured
+APT repositories using:
+
+    apt-cache policy fastfetch
 -->
 
 ### Windows - PowerShell

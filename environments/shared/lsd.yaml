@@ -93,14 +93,13 @@ recursion:
 size: default
 
 # == Permission ==
-# Specify the format of the permission column
-# Possible value: rwx, octal, attributes (windows only), disable
-# ==================== Uncomment For Windows Only ====================
-permission: attributes
-# ^^^^^^^^^^^^^^^^^^^^ Uncomment For Windows Only ^^^^^^^^^^^^^^^^^^^^
-# ==================== Uncomment For Mac Only ====================
+# Specify the format of the permission column.
+# Leave unspecified to use the native platform-specific default:
+#   Windows: attributes (LSD 1.1.0 and newer)
+#   Linux/macOS: rwx
+#
+# https://github.com/lsd-rs/lsd/blob/v1.2.0/src/flags/permission.rs
 # permission: rwx
-# ^^^^^^^^^^^^^^^^^^^^ Uncomment For Mac Only ^^^^^^^^^^^^^^^^^^^^
 
 # == Sorting ==
 sorting:
@@ -141,14 +140,13 @@ header: false
 
 # == Literal ==
 # Whether to show quotes on filenames.
+# Not supported by LSD 1.0.0 (Ubuntu 24.04 / Pop!_OS 24.04).
 # Possible values: false, true
-literal: false
+# literal: false
 
 # == Truncate owner ==
-# How to truncate the username and group names for a file if they exceed a certain
-# number of characters.
-truncate-owner:
-  # Number of characters to keep. By default, no truncation is done (empty value).
-  after:
-  # String to be appended to a name if truncated.
-  marker: ""
+# How to truncate the username and group names for a file.
+# Not supported by LSD 1.0.0 (Ubuntu 24.04 / Pop!_OS 24.04).
+# truncate-owner:
+#   after:
+#   marker: ""

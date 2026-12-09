@@ -9,9 +9,84 @@ https://starship.rs/guide/#step-1-install-starship
 
 ### Pop!\_OS - Zsh
 
-Linux --> Ubuntu 25.04+
-(Pop!\_OS 24.04 LTS is based on the Ubuntu 24.04 generation)
-(??? So use another method until Pop!\_OS 26+ ???)
+https://starship.rs/guide/#step-1-install-starship
+
+<!--
+Starship is available through the standard Ubuntu package repositories
+starting with Ubuntu 25.04.
+
+Pop!_OS 24.04 LTS is based on Ubuntu 24.04 (Noble), so the official
+upstream installation script was used as a temporary solution.
+
+By default, the installation script installs the Starship executable
+at /usr/local/bin/starship.
+
+This installation method does not add a PPA or any additional APT
+repositories, and the executable is not managed by APT.
+
+The upstream installation does not receive automatic updates through
+APT. Updating it requires rerunning the official installation script.
+
+Official installation and uninstallation documentation:
+https://starship.rs/guide/
+https://starship.rs/faq/
+-->
+
+#### Pop!\_OS 24.04 LTS - Temporary Installation
+
+```zsh
+curl -sS https://starship.rs/install.sh | sh
+```
+
+#### Pop!\_OS 26.04 LTS - Native APT Installation
+
+<!--
+After upgrading to Pop!_OS 26.04 LTS, remove the previously installed
+upstream executable before installing Starship from the native
+APT repositories.
+
+This prevents the manually installed executable in /usr/local/bin
+from taking precedence over the APT-managed executable in /usr/bin.
+
+Before removing the upstream executable, confirm its location using:
+
+    type -a starship
+
+The removal command below assumes the default installation location
+of /usr/local/bin/starship.
+
+The removal command can also be used independently to uninstall the
+upstream executable on Pop!_OS 24.04 LTS.
+
+The shared configuration file, symbolic link, cache directory, and
+Zsh initialization command are intentionally retained during migration.
+
+Once installed from the native repositories, Starship is eligible
+for updates through the normal APT system update process.
+-->
+
+```zsh
+sudo rm /usr/local/bin/starship
+sudo apt update
+sudo apt install starship
+```
+
+<!--
+Verify that the APT-managed executable is being used with:
+
+    type -a starship
+
+The expected executable location is /usr/bin/starship.
+
+Verify that the executable is managed by the package manager using:
+
+    dpkg -S /usr/bin/starship
+
+Verify that the installed version is available from the configured
+APT repositories using:
+
+    apt-cache policy starship
+-->
 
 ### Windows - PowerShell
 

@@ -14,24 +14,8 @@ https://github.com/fastfetch-cli/fastfetch#linux
 Fastfetch is available through the standard Ubuntu package repositories
 starting with Ubuntu 25.04.
 
-Pop!_OS 24.04 LTS is based on the Ubuntu 24.04 generation, so use the
-Fastfetch PPA, which supports Ubuntu 22.04 and newer.
-
-PPA:
-https://launchpad.net/~zhangsongcui3371/+archive/ubuntu/fastfetch
+Pop!_OS 24.04 LTS is based on the Ubuntu 24.04 generation
 -->
-
-```zsh
-sudo add-apt-repository ppa:zhangsongcui3371/fastfetch
-```
-
-```zsh
-sudo apt update
-```
-
-```zsh
-sudo apt install fastfetch
-```
 
 ### Windows - PowerShell
 

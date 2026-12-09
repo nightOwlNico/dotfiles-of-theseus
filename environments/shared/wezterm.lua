@@ -36,7 +36,7 @@ end
 
 -- Default working directories by operating system.
 local windows_default_cwd = [[E:\]]
-local pop_os_default_cwd = wezterm.home_dir .. "/development"
+local pop_os_default_cwd = wezterm.home_dir .. "/dev"
 
 -- Temporarily set to false when upgrading local dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/
 -- btop4win-LHM to latest release version (Windows only)

@@ -42,6 +42,7 @@ local pop_os_default_cwd = wezterm.home_dir .. "/development"
 -- btop4win-LHM to latest release version (Windows only)
 local enable_btop_startup = true
 
+-- Open the default/initial tabs on Wezterm gui-startup
 if is_windows and enable_btop_startup then
 	-- Use the version-pinned btop4win-LHM distribution included in the dotfiles repository.
 	-- The LHM variant provides LibreHardwareMonitor sensor support.
@@ -191,8 +192,8 @@ wezterm.on("format-tab-title", function(tab)
 	return string.format("%d: %s", tab.tab_index + 1, title)
 end)
 
+-- Default shell for panes/tabs/windows that don't specify their own program.
 if is_windows then
-	-- Default shell for panes/tabs/windows that don't specify their own program.
 	-- Load the normal PowerShell profile, run the custom `ls`, then stay interactive.
 	-- "powershell.exe" is the old/default powershell - "pwsh.exe" is the modern powershell
 	config.default_prog = {
@@ -202,13 +203,17 @@ if is_windows then
 		"-Command",
 		"ls",
 	}
+elseif is_pop_os then
+	-- Pop!_OS default_prog
+end
 
-	-- Initial/fallback working directory.
-	-- However, subsequent panes/tabs/windows will generally inherit the active
-	-- pane's working directory when WezTerm can determine it.
+-- Initial/fallback working directory - Not necessary for most use cases, but specified here for completeness.
+-- (subsequent panes/tabs/windows will generally inherit the active
+-- pane's working directory when WezTerm can determine it.)
+if is_windows then
 	config.default_cwd = windows_default_cwd
 elseif is_pop_os then
-	-- Pop!_OS settings
+	config.default_cwd = pop_os_default_cwd
 end
 
 config.window_decorations = "RESIZE"

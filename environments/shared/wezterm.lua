@@ -40,17 +40,17 @@ local pop_os_default_cwd = wezterm.home_dir .. "/development"
 
 -- Temporarily set to false when upgrading local dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/
 -- btop4win-LHM to latest release version (Windows only)
-local enable_btop_startup = true
+local enable_windows_btop_startup = true
 
 -- Open the default/initial tabs on Wezterm gui-startup
-if is_windows and enable_btop_startup then
+if is_windows and enable_windows_btop_startup then
 	-- Use the version-pinned btop4win-LHM distribution included in the dotfiles repository.
 	-- The LHM variant provides LibreHardwareMonitor sensor support.
 	-- https://github.com/aristocratos/btop4win/releases
 	--
 	-- !!! WARNING: DO NOT SIMPLY CHANGE THE VERSION IN THIS PATH !!!
 	-- Before upgrading, relocating, or removing btop4win-LHM:
-	-- 1. Set enable_btop_startup to false and quit all btop4win instances.
+	-- 1. Set enable_windows_btop_startup to false and quit all btop4win instances.
 	-- 2. Stop and unregister any lingering R0btop4win kernel driver.
 	-- 3. Verify a clean system state (restart Windows if necessary).
 	-- 4. Update the release path, re-enable startup, and verify the new paths.
@@ -176,7 +176,76 @@ if is_windows and enable_btop_startup then
 		dev_tab:activate()
 	end)
 elseif is_pop_os then
-	-- Pop!_OS settings
+	-- Use the native btop package installed through APT.
+	-- https://github.com/aristocratos/btop
+	--
+	-- Linux exposes hardware monitoring through native kernel interfaces
+	-- and GPU-specific libraries, including NVIDIA's NVML.
+	-- Unlike btop4win-LHM on Windows, elevated privileges are not required
+	-- for normal hardware monitoring on this machine.
+	--
+	-- Tested both btop and sudo btop on the System76 desktop running
+	-- Pop!_OS 24.04 LTS with an NVIDIA GeForce RTX 5090.
+	-- No additional dashboard information was observed with sudo.
+	-- https://github.com/aristocratos/btop/blob/v1.3.0/README.md#installation
+	-- https://github.com/aristocratos/btop/blob/v1.3.0/README.md#gpu-compatibility
+
+	-- Set up the startup window with btop in the first tab,
+	-- the normal dev shell in the second tab, and leave the dev tab focused.
+	wezterm.on("gui-startup", function()
+		-- Tab 1: Run the native APT-installed btop executable through PATH.
+		-- Explicit args intentionally override config.default_prog.
+		local btop_tab, btop_pane, window = mux.spawn_window({
+			cwd = pop_os_default_cwd,
+			args = { "btop" },
+		})
+
+		btop_tab:set_title("btop")
+
+		-- Request maximization before running the dev-shell startup commands.
+		window:gui_window():maximize()
+
+		-- Tab 2: Open the dev shell and run startup commands after
+		-- normal Zsh configuration loading.
+		--
+		-- Use GNU env's --chdir instead of WezTerm's cwd to work around
+		-- the bug affecting spawn_tab when cwd and args are both specified.
+		-- https://github.com/wezterm/wezterm/issues/8150
+		-- https://github.com/wezterm/wezterm/pull/8197
+		-- https://manpages.ubuntu.com/manpages/noble/man1/env.1.html
+		--
+		-- Unlike PowerShell, Zsh does not provide a -NoExit equivalent
+		-- for executing startup commands and then remaining interactive.
+		-- https://zsh.sourceforge.io/Doc/Release/Invocation.html
+		--
+		-- Pass a temporary environment variable to the interactive Zsh
+		-- session so that .zshrc executes fastfetch followed by ls.
+		-- This avoids initializing Zsh twice, injecting commands into
+		-- an interactive shell, or executing ls redundantly.
+		--
+		-- Explicit args replace config.default_prog entirely.
+		-- Other tabs, panes, and windows that use config.default_prog
+		-- continue to run ls normally.
+		local dev_tab = window:spawn_tab({
+			args = {
+				"env",
+				"--chdir",
+				pop_os_default_cwd,
+				"DOTFILES_WEZTERM_STARTUP=fastfetch",
+				"zsh",
+				"-i",
+			},
+		})
+
+		-- TODO: Once the following WezTerm bug is fixed and the fix is
+		-- available in the installed build, replace GNU env's --chdir
+		-- argument with cwd = pop_os_default_cwd in window:spawn_tab().
+		-- https://github.com/wezterm/wezterm/issues/8150
+		-- https://github.com/wezterm/wezterm/pull/8197
+
+		-- Leave the normal dev tab focused.
+		dev_tab:activate()
+	end)
 end
 
 wezterm.on("format-tab-title", function(tab)
@@ -204,7 +273,18 @@ if is_windows then
 		"ls",
 	}
 elseif is_pop_os then
-	-- Pop!_OS default_prog
+	-- Load the normal Zsh configuration, run the custom ls,
+	-- then remain interactive.
+	--
+	-- Pass a temporary environment variable to .zshrc rather than
+	-- executing startup commands through zsh -c, which would exit
+	-- after executing the supplied commands.
+	config.default_prog = {
+		"env",
+		"DOTFILES_WEZTERM_STARTUP=ls",
+		"zsh",
+		"-i",
+	}
 end
 
 -- Initial/fallback working directory - Not necessary for most use cases, but specified here for completeness.

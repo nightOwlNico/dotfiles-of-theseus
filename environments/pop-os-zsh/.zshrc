@@ -70,3 +70,29 @@ audio-stop() {
 
   echo "✅ Audio bridge stopped."
 }
+
+# =========================== WezTerm Startup Commands ==========================
+# WezTerm passes a temporary environment variable indicating which
+# commands should run after normal Zsh configuration loading.
+#
+# The initial development tab runs fastfetch followed by ls.
+# Subsequent tabs, panes, and windows using config.default_prog run ls.
+#
+# Unset the variable before executing startup commands so that it
+# is not inherited by child processes or subsequent Zsh sessions.
+#
+# Shells started independently of these WezTerm launch arguments
+# retain their normal startup behavior.
+
+case "${DOTFILES_WEZTERM_STARTUP:-}" in
+    fastfetch)
+        unset DOTFILES_WEZTERM_STARTUP
+        fastfetch
+        ls
+        ;;
+    ls)
+        unset DOTFILES_WEZTERM_STARTUP
+        ls
+        ;;
+esac
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^ WezTerm Startup Commands ^^^^^^^^^^^^^^^^^^^^^^^^^^

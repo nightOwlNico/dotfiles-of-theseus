@@ -94,13 +94,13 @@ Open:
 Locate:
 
 ```lua
-local enable_btop_startup = true
+local enable_windows_btop_startup = true
 ```
 
 Temporarily change it to:
 
 ```lua
-local enable_btop_startup = false
+local enable_windows_btop_startup = false
 ```
 
 Save the file.
@@ -258,7 +258,7 @@ stopped and unregistered.
 This provides a clean baseline and helps release any remaining file
 or directory handles.
 
-Ensure that `enable_btop_startup` is still set to `false`.
+Ensure that `enable_windows_btop_startup` is still set to `false`.
 
 Save any unrelated work and restart Windows:
 
@@ -359,13 +359,13 @@ True
 Change:
 
 ```lua
-local enable_btop_startup = false
+local enable_windows_btop_startup = false
 ```
 
 Back to:
 
 ```lua
-local enable_btop_startup = true
+local enable_windows_btop_startup = true
 ```
 
 Save wezterm.lua.
@@ -472,7 +472,7 @@ Expected changes may include:
 
 Do not commit runtime-generated driver or log files.
 
-Ensure that `enable_btop_startup` has been restored to `true`.
+Ensure that `enable_windows_btop_startup` has been restored to `true`.
 
 Review the changes, commit them, and push them to the remote
 repository.

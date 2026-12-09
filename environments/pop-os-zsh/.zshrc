@@ -1,5 +1,61 @@
 # Created by newuser for 5.8.1
 
+# ============================ Dotfiles Verification ===========================
+# Maps each application's native configuration location to its expected
+# symbolic link target within the dotfiles-of-theseus repository.
+#
+# This mapping also serves as documentation of the configuration locations,
+# avoiding the need to maintain a separate, redundant list of paths.
+#
+# Run test-dotfiles to verify that each native configuration location:
+#   1. Exists.
+#   2. Is a symbolic link.
+#   3. Points to the correct repository file.
+#   4. Has an existing target file.
+function test-dotfiles {
+    local -a links=(
+        # Zsh
+        "$HOME/.zshrc"                        "$HOME/dotfiles-of-theseus/environments/pop-os-zsh/.zshrc"
+        # WezTerm
+        "$HOME/.wezterm.lua"                   "$HOME/dotfiles-of-theseus/environments/shared/wezterm.lua"
+        # Starship
+        "$HOME/.config/starship.toml"         "$HOME/dotfiles-of-theseus/environments/shared/starship.toml"
+        # LSD
+        "$HOME/.config/lsd/config.yaml"       "$HOME/dotfiles-of-theseus/environments/shared/lsd.yaml"
+        # Fastfetch
+        "$HOME/.config/fastfetch/config.jsonc" "$HOME/dotfiles-of-theseus/environments/shared/fastfetch.jsonc"
+        # Worktrunk
+        # TODO: Add native configuration location and repository target
+        # once Worktrunk is configured for Pop!_OS.
+        # Visual Studio Code
+        "$HOME/.config/Code/User/settings.json" "$HOME/dotfiles-of-theseus/environments/shared/vscode.settings.jsonc"
+    )
+
+    local native target
+    local failed=0
+
+    for native target in "${links[@]}"; do
+        if [[ ! -e "$native" && ! -L "$native" ]]; then
+            printf '\033[31mFAIL: %s - Missing\033[0m\n' "$native"
+            failed=1
+        elif [[ ! -L "$native" ]]; then
+            printf '\033[31mFAIL: %s - Not a symbolic link\033[0m\n' "$native"
+            failed=1
+        elif [[ "$(readlink -- "$native")" != "$target" ]]; then
+            printf '\033[31mFAIL: %s - Incorrect target\033[0m\n' "$native"
+            failed=1
+        elif [[ ! -f "$target" ]]; then
+            printf '\033[31mFAIL: %s - Target file does not exist\033[0m\n' "$native"
+            failed=1
+        else
+            printf '\033[32mPASS: %s\033[0m\n' "$native"
+        fi
+    done
+
+    return "$failed"
+}
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Dotfiles Verification ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 eval "$(starship init zsh)"
 
 alias windows='sudo efibootmgr -n 0000 && reboot'

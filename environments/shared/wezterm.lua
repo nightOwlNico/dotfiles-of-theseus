@@ -34,6 +34,10 @@ elseif target:find("windows", 1, true) then
 	is_windows = true
 end
 
+-- Default working directories by operating system.
+local windows_default_cwd = [[E:\]]
+local pop_os_default_cwd = wezterm.home_dir .. "/development"
+
 -- Temporarily set to false when upgrading local dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/
 -- btop4win-LHM to latest release version (Windows only)
 local enable_btop_startup = true
@@ -98,7 +102,7 @@ if is_windows and enable_btop_startup then
 		-- -- Tab 2: Open the normal dev shell
 		-- -- Explicit args here intentionally bypass config.default_prog,
 		-- local dev_tab, dev_pane = window:spawn_tab {
-		--   cwd = [[E:\]],
+		--   cwd = windows_default_cwd,
 
 		--   -- Currently commenting out args (which will then use config.default_prog's args)
 		--   -- because WezTerm has a bug where it ignores `cwd` when `spawn_tab` specifies both `cwd` and `args`
@@ -136,7 +140,7 @@ if is_windows and enable_btop_startup then
 				"-NoLogo",
 				"-NoExit",
 				"-WorkingDirectory",
-				[[E:\]],
+				windows_default_cwd,
 				"-Command",
 				"fastfetch; ls",
 			},
@@ -144,7 +148,7 @@ if is_windows and enable_btop_startup then
 		-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 		-- TODO: Once the following WezTerm bug is fixed and the fix is available
 		-- in the installed build, replace PowerShell's -WorkingDirectory argument
-		-- with cwd = [[E:\]] in window:spawn_tab().
+		-- with cwd = windows_default_cwd in window:spawn_tab().
 		-- Retain explicit args and -Command for deterministic startup execution.
 		-- https://github.com/wezterm/wezterm/issues/8150
 		-- https://github.com/wezterm/wezterm/pull/8197
@@ -156,7 +160,7 @@ if is_windows and enable_btop_startup then
 		-- -- ls runs exactly once, after fastfetch.
 		-- -- Using -Command avoids injecting commands into an interactive shell.
 		-- local dev_tab = window:spawn_tab({
-		-- 	cwd = [[E:\]],
+		-- 	cwd = windows_default_cwd,
 		-- 	args = {
 		-- 		"pwsh.exe",
 		-- 		"-NoLogo",
@@ -202,7 +206,7 @@ if is_windows then
 	-- Initial/fallback working directory.
 	-- However, subsequent panes/tabs/windows will generally inherit the active
 	-- pane's working directory when WezTerm can determine it.
-	config.default_cwd = [[E:\]]
+	config.default_cwd = windows_default_cwd
 elseif is_pop_os then
 	-- Pop!_OS settings
 end

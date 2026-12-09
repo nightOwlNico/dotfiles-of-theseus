@@ -142,4 +142,6 @@ function Invoke-Starship-PreCommand {
 Invoke-Expression (&starship init powershell)
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Starshp ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+# ================================== Worktrunk ==================================
 if (Get-Command wt -ErrorAction SilentlyContinue) { Invoke-Expression (& wt config shell init powershell | Out-String) }
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Worktrunk ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

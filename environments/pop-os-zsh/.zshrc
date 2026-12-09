@@ -96,3 +96,19 @@ case "${DOTFILES_WEZTERM_STARTUP:-}" in
         ;;
 esac
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^ WezTerm Startup Commands ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+# ============================ Custom ls Using lsd ============================
+alias ls='lsd --long'
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Custom ls Using lsd ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+# ============================= ls After Every cd =============================
+# Run ls after a successful directory change.
+autoload -Uz add-zsh-hook
+
+function ls-after-cd {
+    print
+    ls
+}
+
+add-zsh-hook chpwd ls-after-cd
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ls After Every cd ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

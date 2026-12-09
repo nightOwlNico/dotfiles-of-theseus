@@ -1,22 +1,30 @@
-# ========================== Custom Config Locations ==========================
-# powershell config location = $PROFILE
-# wezterm config location = $HOME\.wezterm.lua
-# starship config location = $HOME\.config\starship.toml
-# lsd config location = $HOME\.config\lsd\config.yaml
-# fastfetch config location = $HOME\.config\fastfetch\config.jsonc
-# worktrunk config location = $env:APPDATA\worktrunk\config.toml
-# vscode config location = $env:APPDATA\Code\User\settings.json
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^ Custom Config Locations ^^^^^^^^^^^^^^^^^^^^^^^^^^
-
 # ============================ Dotfiles Verification ===========================
+# Maps each application's native configuration location to its expected
+# symbolic link target within the dotfiles-of-theseus repository.
+#
+# This mapping also serves as documentation of the configuration locations,
+# avoiding the need to maintain a separate, redundant list of paths.
+#
+# Run test-dotfiles to verify that each native configuration location:
+#   1. Exists.
+#   2. Is a symbolic link.
+#   3. Points to the correct repository file.
+#   4. Has an existing target file.
 function test-dotfiles {
   $links = [ordered]@{
+    # PowerShell
     "$PROFILE"                             = "$HOME\dotfiles-of-theseus\environments\windows-powershell\powershell.ps1"
+    # WezTerm
     "$HOME\.wezterm.lua"                   = "$HOME\dotfiles-of-theseus\environments\shared\wezterm.lua"
+    # Starship
     "$HOME\.config\starship.toml"          = "$HOME\dotfiles-of-theseus\environments\shared\starship.toml"
+    # LSD
     "$HOME\.config\lsd\config.yaml"        = "$HOME\dotfiles-of-theseus\environments\shared\lsd.yaml"
+    # Fastfetch
     "$HOME\.config\fastfetch\config.jsonc" = "$HOME\dotfiles-of-theseus\environments\shared\fastfetch.jsonc"
+    # Worktrunk
     "$env:APPDATA\worktrunk\config.toml"   = "$HOME\dotfiles-of-theseus\environments\windows-powershell\worktrunk.toml"
+    # Visual Studio Code
     "$env:APPDATA\Code\User\settings.json" = "$HOME\dotfiles-of-theseus\environments\shared\vscode.settings.jsonc"
   }
 

@@ -1,6 +1,6 @@
-# Post Pop!_OS 26.04 LTS Upgrade
+# Post Pop!\_OS 26.04 LTS Upgrade
 
-Temporary reminder: after upgrading from Pop!_OS 24.04 LTS to Pop!_OS
+Temporary reminder: after upgrading from Pop!\_OS 24.04 LTS to Pop!\_OS
 26.04 LTS, migrate Fastfetch and Starship to the native APT repositories
 so that both utilities receive updates through normal system updates.
 
@@ -89,17 +89,17 @@ previously installed upstream versions.
 ## Update Repository Documentation
 
 - [ ] Update `fastfetch.md` to remove the temporary installation and
-  migration instructions. Use `sudo apt install fastfetch` as the
-  standard Pop!_OS installation method.
+      migration instructions. Use `sudo apt install fastfetch` as the
+      standard Pop!\_OS installation method.
 - [ ] Update `starship.md` to remove the temporary installation and
-  migration instructions. Use `sudo apt install starship` as the
-  standard Pop!_OS installation method.
+      migration instructions. Use `sudo apt install starship` as the
+      standard Pop!\_OS installation method.
 - [ ] Preserve the Windows installation instructions and existing
-  symlinking instructions in both files.
+      symlinking instructions in both files.
 - [ ] Verify both applications are installed from the native APT
-  repositories and eligible for normal system updates.
+      repositories and eligible for normal system updates.
 - [ ] Delete this temporary reminder from the root of the repository
-  once everything above is complete.
+      once everything above is complete.
 
 <!--
 No PPAs or additional APT repositories are required.

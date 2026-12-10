@@ -38,30 +38,34 @@ end
 local windows_default_cwd = [[E:\]]
 local pop_os_default_cwd = wezterm.home_dir .. "/dev"
 
--- Temporarily set to false when upgrading local dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/
--- btop4win-LHM to latest release version (Windows only)
+-- Temporarily set to false when upgrading local
+-- dotfiles-of-theseus/external-resources/btop4win-LHM/ current version
+-- to latest release version (Windows only)
 local enable_windows_btop_startup = true
 
--- Open the default/initial tabs on Wezterm gui-startup
+-- Open the default/initial tabs on WezTerm gui-startup
 if is_windows and enable_windows_btop_startup then
-	-- Use the version-pinned btop4win-LHM distribution included in the dotfiles repository.
+	-- Use the version-pinned btop4win-LHM distribution included in
+	-- the dotfiles repository under external-resources.
 	-- The LHM variant provides LibreHardwareMonitor sensor support.
 	-- https://github.com/aristocratos/btop4win/releases
 	--
-	-- !!! WARNING: DO NOT SIMPLY CHANGE THE VERSION IN THIS PATH !!!
-	-- Before upgrading, relocating, or removing btop4win-LHM:
+	-- !!! WARNING: DO NOT SIMPLY CHANGE THE VERSION OR PATH !!!
+	-- Before upgrading, relocating, reinstalling, or removing btop4win-LHM:
 	-- 1. Set enable_windows_btop_startup to false and quit all btop4win instances.
 	-- 2. Stop and unregister any lingering R0btop4win kernel driver.
-	-- 3. Verify a clean system state (restart Windows if necessary).
-	-- 4. Update the release path, re-enable startup, and verify the new paths.
+	-- 3. Restart Windows and verify a clean system state.
+	-- 4. Update the distribution path, re-enable startup, and verify the new paths
+	--    if continuing to use btop4win-LHM.
 	--
 	-- Follow the complete upgrade procedure before changing this path:
-	-- subprojects/btop4win-LHM-latest-release-location/README.md
+	-- external-resources/btop4win-LHM/README.md
 	--
 	-- The kernel driver service name is not version-specific, so a newer
 	-- release may otherwise reuse a driver loaded from an older release.
 	local btop_dir = wezterm.home_dir
 		.. "/dotfiles-of-theseus/external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win"
+
 	-- Set up the startup window with btop4win-LHM in the first tab,
 	-- the normal dev shell in the second tab, and leave the dev tab focused
 	wezterm.on("gui-startup", function()

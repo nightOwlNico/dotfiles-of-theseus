@@ -1,0 +1,12 @@
+# Ignore all commercially licensed MonoLisa font files,
+# downloaded archives, extracted distributions, and other resources.
+*
+
+# Track this .gitignore file.
+!/.gitignore
+
+# Allow version directories.
+!/v*/
+
+# Track only the README.md directly within each version directory.
+!/v*/README.md

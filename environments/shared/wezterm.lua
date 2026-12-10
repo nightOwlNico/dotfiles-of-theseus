@@ -61,8 +61,7 @@ if is_windows and enable_windows_btop_startup then
 	-- The kernel driver service name is not version-specific, so a newer
 	-- release may otherwise reuse a driver loaded from an older release.
 	local btop_dir = wezterm.home_dir
-		.. "/dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/v1.0.5/btop4win-LHM-x64/btop4win"
-
+		.. "/dotfiles-of-theseus/external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win"
 	-- Set up the startup window with btop4win-LHM in the first tab,
 	-- the normal dev shell in the second tab, and leave the dev tab focused
 	wezterm.on("gui-startup", function()

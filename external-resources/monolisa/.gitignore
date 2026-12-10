@@ -5,6 +5,9 @@
 # Track this .gitignore file.
 !/.gitignore
 
+# Track the installation and upgrade documentation.
+!/README.md
+
 # Allow version directories.
 !/v*/
 

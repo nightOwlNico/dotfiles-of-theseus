@@ -1,8 +1,8 @@
-# btop4win-LHM Latest Release Location
+# btop4win-LHM
 
-This directory is the designated location for downloading, extracting,
-maintaining, and versioning the btop4win-LHM distribution used by
-dotfiles-of-theseus on Windows.
+The `external-resources/btop4win-LHM/` directory is the designated
+location for downloading, extracting, maintaining, and versioning
+the btop4win-LHM distribution used by dotfiles-of-theseus on Windows.
 
 The LHM variant provides additional hardware monitoring capabilities
 through LibreHardwareMonitor and requires administrator privileges.
@@ -10,6 +10,7 @@ through LibreHardwareMonitor and requires administrator privileges.
 ## Upstream resources
 
 - Releases: https://github.com/aristocratos/btop4win/releases
+- Latest release: https://github.com/aristocratos/btop4win/releases/latest
 - Repository: https://github.com/aristocratos/btop4win
 - LibreHardwareMonitor: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 
@@ -23,17 +24,18 @@ Preserve the original downloaded ZIP filename and extracted directory name.
 Example:
 
 ```text
-btop4win-LHM-latest-release-location/
-├── .gitignore
-├── README.md
-└── v1.0.5/
-    ├── btop4win-LHM-x64.zip
-    └── btop4win-LHM-x64/
-        └── btop4win/
-            ├── btop4win.exe
-            ├── btop.conf
-            ├── LibreHardwareMonitorLib.dll
-            └── ...
+external-resources/
+└── btop4win-LHM/
+    ├── .gitignore
+    ├── README.md
+    └── v1.0.5/
+        ├── btop4win-LHM-x64.zip
+        └── btop4win-LHM-x64/
+            └── btop4win/
+                ├── btop4win.exe
+                ├── btop.conf
+                ├── LibreHardwareMonitorLib.dll
+                └── ...
 ```
 
 Both the original ZIP archive and the extracted distribution are
@@ -43,7 +45,10 @@ The original ZIP preserves the upstream distribution exactly as downloaded,
 while the extracted distribution is used directly by WezTerm.
 
 Only one verified release should normally be retained in the working tree.
-Previous releases are preserved in Git history.
+Previous committed releases are preserved in Git history.
+
+Runtime-generated driver and application log files are excluded from Git
+by the .gitignore file in this directory.
 
 ## Upgrading to a new release
 
@@ -68,8 +73,8 @@ https://github.com/aristocratos/btop4win/releases
 
 1. Review the release notes and any changes to hardware monitoring,
    driver requirements, or configuration options.
-2. Create a new directory inside this directory, named exactly after
-   the desired release tag (e.g., `v1.0.6`).
+2. Create a new directory inside `external-resources/btop4win-LHM/`,
+   named exactly after the desired release tag (e.g., `v1.0.6`).
 3. Download the `btop4win-LHM-x64.zip` release asset into that directory.
 4. Preserve the original ZIP filename.
 5. Use Windows Explorer's "Extract All..." functionality to extract
@@ -80,7 +85,8 @@ https://github.com/aristocratos/btop4win/releases
 Do not launch the new executable yet.
 
 If the upstream distribution structure or asset name changes, adjust
-these instructions and the WezTerm configuration accordingly.
+these instructions, the .gitignore file, and the WezTerm configuration
+accordingly.
 
 Download only from trusted upstream release sources. Verify published
 checksums or signatures when available.
@@ -105,8 +111,10 @@ local enable_windows_btop_startup = false
 
 Save the file.
 
-This disables the custom btop4win-LHM startup layout while preserving
-WezTerm's normal default program and working directory.
+This disables the custom Windows btop4win-LHM startup layout while
+preserving WezTerm's normal default program and working directory.
+
+The Pop!\_OS startup implementation is unaffected.
 
 Do not commit this temporary change.
 
@@ -149,6 +157,15 @@ Get-Process -Name 'btop4win*' | Format-List Id, ProcessName, Path
 Run the path inspection command as Administrator because elevated
 processes may not expose their executable paths to non-elevated shells.
 
+If graceful shutdown is unsuccessful, terminate the remaining
+btop4win processes:
+
+```powershell
+Stop-Process -Name btop4win
+```
+
+Verify again that no btop4win processes remain before proceeding.
+
 ### 5. Inspect registered kernel drivers
 
 Run:
@@ -164,13 +181,19 @@ Name      : R0btop4win
 State     : Running
 Started   : True
 StartMode : Manual
-PathName  : \??\C:\Users\...\btop4win\btop4win.sys
+PathName  : \??\C:\Users\...\dotfiles-of-theseus\external-resources\btop4win-LHM\v1.0.5\btop4win-LHM-x64\btop4win\btop4win.sys
 ```
 
 Inspect the specific known service:
 
 ```powershell
 sc.exe query R0btop4win
+```
+
+Inspect its registered configuration, including the driver binary path:
+
+```powershell
+sc.exe qc R0btop4win
 ```
 
 If the service does not exist and error 1060 is returned, proceed to
@@ -185,6 +208,12 @@ From elevated PowerShell, if the driver is still running:
 
 ```powershell
 sc.exe stop R0btop4win
+```
+
+Verify that the driver has stopped:
+
+```powershell
+sc.exe query R0btop4win
 ```
 
 Expected successful state:
@@ -210,6 +239,10 @@ deletion without immediately removing it, do not launch the new release.
 
 If the driver belongs to btop4win, request deletion of its service
 registration and restart Windows before continuing.
+
+A successful deletion request does not necessarily mean that the
+driver has already been unloaded or that its service registration
+has already been removed.
 
 If a future release uses a different driver or service name, review
 its upstream documentation before performing manual driver cleanup.
@@ -245,15 +278,24 @@ Expected result:
 False
 ```
 
+If deletion is still pending, proceed with the Windows restart
+and repeat these verification checks afterward.
+
+Do not launch the new release until the service registration
+has been completely removed.
+
 Deleting the service registration does not necessarily remove the
 generated .sys file from disk. It removes the Windows service
 registration associated with that file.
 
+Do not manually delete the driver file or its registry entry as
+a substitute for stopping and unregistering the kernel driver.
+
 ### 8. Restart Windows
 
-A Windows restart is recommended for this upgrade procedure, even
-when the previous kernel driver appears to have been successfully
-stopped and unregistered.
+Restart Windows as part of this upgrade procedure, even when the
+previous kernel driver appears to have been successfully stopped
+and unregistered.
 
 This provides a clean baseline and helps release any remaining file
 or directory handles.
@@ -271,6 +313,8 @@ Use Restart rather than Shut down.
 Do not enable btop4win-LHM startup yet.
 
 ### 9. Verify a clean system after restarting
+
+Open PowerShell as Administrator directly from the Windows Start menu.
 
 Run the following commands individually:
 
@@ -327,7 +371,8 @@ Locate the `btop_dir` declaration.
 For example:
 
 ```lua
-local btop_dir = wezterm.home_dir .. "/dotfiles-of-theseus/subprojects/btop4win-LHM-latest-release-location/v1.0.5/btop4win-LHM-x64/btop4win"
+local btop_dir = wezterm.home_dir
+    .. "/dotfiles-of-theseus/external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win"
 ```
 
 Replace the version directory with the newly downloaded release tag.
@@ -343,7 +388,7 @@ Confirm that the new executable exists before enabling startup.
 For example, using v1.0.5:
 
 ```powershell
-Test-Path "$HOME\dotfiles-of-theseus\subprojects\btop4win-LHM-latest-release-location\v1.0.5\btop4win-LHM-x64\btop4win\btop4win.exe"
+Test-Path -LiteralPath "$HOME\dotfiles-of-theseus\external-resources\btop4win-LHM\v1.0.5\btop4win-LHM-x64\btop4win\btop4win.exe" -PathType Leaf
 ```
 
 Replace the example version with the actual selected release.
@@ -372,6 +417,8 @@ Save wezterm.lua.
 
 Completely quit WezTerm and relaunch it normally.
 
+Accept the expected Windows elevation prompt.
+
 The expected startup layout is:
 
 - Tab 1: Elevated btop4win-LHM from the newly selected release.
@@ -391,6 +438,16 @@ Verify the running executable:
 ```powershell
 Get-Process -Name 'btop4win*' | Format-List Id, ProcessName, Path
 ```
+
+For example, using v1.0.5:
+
+```text
+Id          : 41860
+ProcessName : btop4win
+Path        : C:\Users\...\dotfiles-of-theseus\external-resources\btop4win-LHM\v1.0.5\btop4win-LHM-x64\btop4win\btop4win.exe
+```
+
+The process ID will vary.
 
 Verify the registered kernel driver:
 
@@ -420,7 +477,7 @@ Name      : R0btop4win
 State     : Running
 Started   : True
 StartMode : Manual
-PathName  : \??\C:\Users\...\btop4win-LHM-latest-release-location\v1.0.5\btop4win-LHM-x64\btop4win\btop4win.sys
+PathName  : \??\C:\Users\...\dotfiles-of-theseus\external-resources\btop4win-LHM\v1.0.5\btop4win-LHM-x64\btop4win\btop4win.sys
 ```
 
 The `\??\` prefix is normal Windows NT path syntax.
@@ -440,10 +497,12 @@ Only after verifying that the new release works correctly:
 
 1. Confirm that no running processes or registered drivers reference
    the previous release.
-2. Delete the entire previous version directory, including its ZIP
+2. Confirm that any desired configuration settings or customizations
+   have been preserved.
+3. Delete the entire previous version directory, including its ZIP
    archive and extracted distribution.
-3. Retain the newly verified version directory.
-4. Retain this README.md and the parent .gitignore.
+4. Retain the newly verified version directory.
+5. Retain this README.md and the parent .gitignore.
 
 If Windows refuses to delete the previous directory, check whether
 a terminal, application, or kernel driver still references it.
@@ -451,7 +510,12 @@ a terminal, application, or kernel driver still references it.
 An open PowerShell session whose current working directory is inside
 the old distribution can prevent directory deletion.
 
-Previous releases remain recoverable from Git history.
+There is no need to quit the newly running btop4win instance, stop
+its kernel driver, or restart Windows again merely to remove the
+previous release, provided that no processes or drivers reference
+the previous release.
+
+Previously committed releases remain recoverable from Git history.
 
 ### 15. Review and commit the upgrade
 
@@ -470,6 +534,37 @@ Expected changes may include:
 - Updated btop.conf settings, if applicable.
 - Documentation changes, if applicable.
 
+Verify that the runtime-generated kernel driver is ignored by Git.
+
+For example, using v1.0.5:
+
+```powershell
+git check-ignore -v --no-index -- external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win/btop4win.sys
+```
+
+Verify that the runtime-generated application log is also ignored:
+
+```powershell
+git check-ignore -v --no-index -- external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win/btop.log
+```
+
+Both commands should display the corresponding rule from
+`external-resources/btop4win-LHM/.gitignore`.
+
+Also verify that neither runtime-generated file is tracked by Git:
+
+```powershell
+git ls-files -- external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win/btop4win.sys external-resources/btop4win-LHM/v1.0.5/btop4win-LHM-x64/btop4win/btop.log
+```
+
+Expected result: no output.
+
+Replace the example version in these commands with the actual
+selected release.
+
+Git ignore rules do not automatically stop tracking files that
+have already been committed or staged.
+
 Do not commit runtime-generated driver or log files.
 
 Ensure that `enable_windows_btop_startup` has been restored to `true`.
@@ -480,26 +575,43 @@ repository.
 ## Pulling a release upgrade on another Windows machine
 
 Git synchronizes the release distribution and WezTerm configuration.
-It does not synchronize Windows kernel driver registrations or
-running processes.
+It does not synchronize Windows kernel driver registrations,
+running processes, or ignored runtime-generated files.
 
-Before pulling a commit that replaces or relocates btop4win-LHM:
+Before pulling a commit that upgrades or replaces btop4win-LHM:
 
 1. Gracefully quit all btop4win instances.
 2. Completely quit all WezTerm windows.
-3. Open elevated PowerShell directly.
+3. Open elevated PowerShell directly from the Windows Start menu.
 4. Stop and unregister any lingering btop4win kernel driver using
    the cleanup procedure above.
 5. Verify that no btop4win processes or driver registrations remain.
-6. Restart Windows if necessary.
+6. Restart Windows and repeat the clean system verification checks.
 7. Do not relaunch WezTerm until the upgrade has been pulled.
 8. Check for local Git changes, especially changes to btop.conf.
-9. Pull the repository using the standalone PowerShell session.
+9. Pull the repository using a standalone PowerShell session.
 10. Confirm that wezterm.lua references the newly selected release.
-11. Relaunch WezTerm and verify the executable and driver paths.
+11. Confirm that the new executable exists.
+12. Relaunch WezTerm and verify the executable and driver paths.
+13. Remove any remaining files from the previous version directory
+    after confirming that no processes or drivers reference it.
+
+Git may leave ignored runtime-generated files in the previous
+version directory after pulling the release upgrade.
+
+The previous directory can be removed once the new release has
+been verified and no running processes or registered drivers
+reference it.
 
 Avoid leaving a temporary local modification to wezterm.lua when
 pulling, as it may conflict with the incoming configuration changes.
+
+If automatic btop4win-LHM startup was temporarily disabled locally,
+restore the startup setting before pulling while keeping all
+WezTerm instances closed.
+
+Ensure WezTerm does not automatically relaunch during the restart
+or before the repository upgrade has been pulled.
 
 Do not run git pull against a release distribution that is actively
 being used by btop4win.
@@ -526,6 +638,27 @@ behind after the application exits.
 
 Runtime-generated application logs are also ignored by Git.
 
+### Git ignore rules
+
+The .gitignore file in `external-resources/btop4win-LHM/` contains:
+
+```gitignore
+# btop4win-LHM runtime-generated kernel driver
+/v*/btop4win-LHM-x64/btop4win/btop4win.sys
+
+# btop4win-LHM runtime-generated application log
+/v*/btop4win-LHM-x64/btop4win/btop.log
+```
+
+These patterns are relative to the directory containing the
+.gitignore file.
+
+The `v*` wildcard allows the same rules to apply to future release
+directories without requiring changes when upgrading.
+
+If the upstream distribution structure or runtime-generated filenames
+change, review and update these rules accordingly.
+
 ### btop.conf
 
 The btop configuration file is intentionally tracked so that desired
@@ -540,6 +673,8 @@ The original upstream ZIP archive is intentionally tracked.
 Although this duplicates some of the extracted distribution's data,
 it preserves the original release artifact for reference and recovery.
 
+Retain the upstream license files included with the distribution.
+
 ## Security considerations
 
 btop4win-LHM runs with administrator privileges and uses a Windows
@@ -549,6 +684,10 @@ Some historical releases have experienced Microsoft Defender
 detections involving the bundled hardware monitoring driver.
 
 Review upstream release notes and known issues when upgrading.
+
+Because the distribution is executed with administrator privileges,
+review unexpected Git changes to its executable, DLLs, and other
+application files before launching it.
 
 Do not disable Microsoft Defender, driver security features, or
 other Windows security protections merely to make hardware
@@ -572,6 +711,7 @@ driver, and cleanup:
 - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-query
 - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-delete
 - https://learn.microsoft.com/en-us/windows/win32/services/controlling-a-service-using-sc
+- https://learn.microsoft.com/en-us/windows/win32/services/configuring-a-service-using-sc
 
 ### WezTerm startup behavior
 

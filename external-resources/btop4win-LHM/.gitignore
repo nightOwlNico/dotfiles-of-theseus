@@ -1,0 +1,5 @@
+# btop4win-LHM runtime-generated kernel driver
+/v*/btop4win-LHM-x64/btop4win/btop4win.sys
+
+# btop4win-LHM runtime-generated application log
+/v*/btop4win-LHM-x64/btop4win/btop.log

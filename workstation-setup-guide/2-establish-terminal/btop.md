@@ -18,7 +18,7 @@ sudo apt install btop
 The version-pinned btop4win-LHM distribution is included in the
 dotfiles-of-theseus repository under:
 
-[Subprojects - btop4win-LHM](../../subprojects/btop4win-LHM-latest-release-location/)
+[External Resources - btop4win-LHM](../../external-resources/btop4win-LHM/)
 
 No separate download or extraction is necessary when setting up a
 new workstation from the repository.
@@ -31,7 +31,7 @@ https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
 
 > [!NOTE]
 > To upgrade to a newer btop4win-LHM release, follow the
-> [release upgrade procedure](../../subprojects/btop4win-LHM-latest-release-location/README.md).
+> [release upgrade procedure](../../external-resources/btop4win-LHM/README.md).
 > Do not simply replace the distribution or change its executable path,
 > as the previous Windows kernel driver may still be loaded.
 

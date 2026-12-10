@@ -61,4 +61,30 @@ workstation-setup-guide How I reproduce
 I think this is the most cohesive architecture we've considered, particularly now that you've distinguished your workstation setup workflow from your ordinary software development workflow.
 
 The setup guide is where you assemble the workstation. The other directories are where you maintain its constituent parts.
+
+---
+
+The final philosophy
+What I defineenvironments/
+The configurations that define the behavior of my operating environments.
+
+What I acquireexternal-resources/
+Externally supplied resources retained locally and deliberately updated or replaced.
+
+What I developsubprojects/
+Self-contained implementations that extend my personal computing environment.
+
+How I reproduceworkstation-setup-guide/
+The procedures through which all the constituent parts become my workstation.
+
+I think there is also something philosophically appropriate about the versioned directories within external-resources/.
+
+Each resource has a persistent identity, but its particular release is replaceable.
+external-resources/
+└── btop4win-lhm/
+└── v1.0.5/ ← Replaceable
+
+The same is true of your workstation as a whole. Neofetch becomes Fastfetch. One release of MonoLisa becomes another. Your operating systems evolve. Your subprojects improve.
+
+The individual components change while the identity of DOT persists.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^GPT conversation on DOT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

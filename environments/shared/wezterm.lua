@@ -360,7 +360,7 @@ config.hide_tab_bar_if_only_one_tab = true
 -- resolving that visual mismatch without any font scaling.
 config.font = wezterm.font_with_fallback({
 	{
-		family = "MonoLisa",
+		family = "MonoLisaCode",
 		harfbuzz_features = { "calt=0", "clig=0", "liga=0" },
 	},
 	{

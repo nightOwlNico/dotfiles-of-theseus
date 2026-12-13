@@ -145,11 +145,12 @@ function Invoke-Starship-PreCommand {
 }
 # ^^^^^^^^^^^^^^^^^^ Shell Integration for WezTerm + Starship ^^^^^^^^^^^^^^^^^^
 
-# ================================== Starshp ==================================
-# https://starship.rs/#powershell
-Invoke-Expression (&starship init powershell)
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Starshp ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
 # ================================== Worktrunk ==================================
 if (Get-Command wt -ErrorAction SilentlyContinue) { Invoke-Expression (& wt config shell init powershell | Out-String) }
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Worktrunk ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+# ================================== Starshp ==================================
+# https://starship.rs/#powershell
+# "Add the following to the end of Microsoft.PowerShell_profile.ps1"
+Invoke-Expression (&starship init powershell)
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Starshp ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

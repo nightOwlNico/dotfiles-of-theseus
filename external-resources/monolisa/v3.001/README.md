@@ -23,10 +23,12 @@ Date format: `YYYY-MMM-D` (e.g., `2027-Nov-21` or `2028-Mar-7`).
 ### Pop!\_OS - Zsh
 
 Installation date:
+2026-Dec-12
 
 ### Windows - PowerShell
 
-Installation date: 2026-Dec-12
+Installation date:
+2026-Dec-12
 
 <!--
 The commercially licensed font files, downloaded ZIP archives,

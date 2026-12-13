@@ -56,8 +56,6 @@ function test-dotfiles {
 }
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Dotfiles Verification ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-eval "$(starship init zsh)"
-
 alias windows='sudo efibootmgr -n 0000 && reboot'
 
 # Work laptop optical audio bridge
@@ -172,5 +170,5 @@ add-zsh-hook chpwd ls-after-cd
 # ================================== Starshp ==================================
 # https://starship.rs/#zsh
 # "Add the following to the end of ~/.zshrc"
-Invoke-Expression (&starship init powershell)
+eval "$(starship init zsh)"
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Starshp ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

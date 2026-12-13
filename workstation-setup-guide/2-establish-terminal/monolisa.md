@@ -160,8 +160,12 @@ MonoLisa when performing the following maintenance procedure.
 
 ### Official documentation
 
-System76 documents installing fonts for the current user by
-copying them into `~/.local/share/fonts/`:
+GNOME Fonts provides graphical font preview and installation:
+
+https://apps.gnome.org/FontViewer/
+
+System76 documents the native current-user font installation
+location in its font repository:
 
 https://github.com/pop-os/fonts#installation
 
@@ -173,7 +177,9 @@ Fontconfig documentation:
 
 https://fontconfig.pages.freedesktop.org/fontconfig/fontconfig-user.html
 
-No additional graphical font manager is necessary.
+Graphical font installation is preferred for this workstation.
+Manual installation into the native font directory remains
+available as an alternative.
 
 ### 3. Identify previously installed MonoLisa fonts
 
@@ -213,24 +219,18 @@ font families and variants, including:
 - Variable font variants.
 - Locally patched MonoLisa font variants.
 
-If all previously installed MonoLisa fonts reside exclusively
-inside the dedicated MonoLisa directory established by this guide,
-the entire directory may be removed.
+Using the installed file paths identified in the previous step,
+navigate to the corresponding directories in COSMIC Files.
 
-First inspect its contents:
+Hidden directories can be displayed using Ctrl+H.
 
-```zsh
-ls -la "$HOME/.local/share/fonts/MonoLisa"
-```
+Delete only the identified MonoLisa font files.
 
-After confirming that the directory contains only MonoLisa fonts:
+Alternatively, the identified files may be removed using
+the appropriate terminal commands.
 
-```zsh
-rm --recursive -- "$HOME/.local/share/fonts/MonoLisa"
-```
-
-If previous MonoLisa fonts were installed elsewhere, remove
-the corresponding identified files individually.
+If the fonts reside inside a dedicated directory containing
+only MonoLisa fonts, that directory may also be removed.
 
 Administrator privileges may be necessary to remove manually
 installed system-wide fonts.
@@ -245,7 +245,7 @@ dotfiles-of-theseus repository.
 
 ### 5. Refresh the font cache and verify removal
 
-Rebuild the Fontconfig cache:
+Refresh the Fontconfig cache:
 
 ```zsh
 fc-cache -f
@@ -278,47 +278,101 @@ per-user font installations.
 
 ### 6. Install the replacement fonts
 
-Install the replacement fonts into a dedicated MonoLisa directory
-inside the native per-user font installation directory.
+Open the selected release directory in COSMIC Files.
 
-The following commands use v3.001 as an example.
+For example, using v3.001:
 
-Replace the example version with the actual selected release.
+```text
+~/dotfiles-of-theseus/external-resources/monolisa/v3.001/
+```
 
-Create the destination directory:
+The following four variable TrueType font files must be installed:
+
+```text
+MonoLisaCode/ttf/MonoLisaCodeUpright.ttf
+MonoLisaCode/ttf/MonoLisaCodeItalic.ttf
+MonoLisaText/ttf/MonoLisaTextUpright.ttf
+MonoLisaText/ttf/MonoLisaTextItalic.ttf
+```
+
+For each font file:
+
+1. Double-click the font file to open it in the Fonts application.
+2. Review the font preview.
+3. Click Install.
+4. Confirm that the font was installed.
+
+The Fonts application manages the installation of the font
+files into the native per-user font directory.
+
+No manual directory creation, copying, symbolic links, or
+administrator privileges are necessary.
+
+If the font file does not open in the Fonts application,
+use the file manager's Open With option to select Fonts.
+
+#### Font viewer availability
+
+Check whether GNOME Font Viewer is installed:
+
+```zsh
+command -v gnome-font-viewer
+```
+
+```zsh
+apt-cache policy gnome-font-viewer
+```
+
+If the application is not already installed:
+
+```zsh
+sudo apt install gnome-font-viewer
+```
+
+The package is available through the standard repositories:
+
+https://packages.ubuntu.com/noble/gnome-font-viewer
+
+Installing GNOME Font Viewer does not require switching
+from COSMIC to the GNOME desktop environment.
+
+#### Known font installation UI issue
+
+A reported Pop!\_OS 24.04 issue may cause the font viewer
+to continue displaying Installing even after the font
+has successfully installed.
+
+https://github.com/pop-os/pop/issues/3896
+
+If this occurs, close and reopen the font viewer and use
+the Fontconfig verification commands below to confirm
+whether the installation succeeded.
+
+Do not repeatedly install the same font without first
+checking whether it is already installed.
+
+#### Alternative: Manual font installation
+
+If graphical installation is unavailable or undesirable,
+the four TrueType font files may instead be copied directly
+into the native per-user font directory.
+
+System76 documents this installation location:
+
+https://github.com/pop-os/fonts#installation
+
+For example, using v3.001:
 
 ```zsh
 mkdir --parents "$HOME/.local/share/fonts/MonoLisa"
 ```
 
-Install MonoLisa Code:
-
 ```zsh
-cp -- "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaCode/ttf/MonoLisaCodeUpright.ttf" "$HOME/.local/share/fonts/MonoLisa/"
+cp -- "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaCode/ttf/"*.ttf "$HOME/.local/share/fonts/MonoLisa/"
 ```
 
 ```zsh
-cp -- "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaCode/ttf/MonoLisaCodeItalic.ttf" "$HOME/.local/share/fonts/MonoLisa/"
-```
-
-Install MonoLisa Text:
-
-```zsh
-cp -- "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaText/ttf/MonoLisaTextUpright.ttf" "$HOME/.local/share/fonts/MonoLisa/"
-```
-
-```zsh
-cp -- "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaText/ttf/MonoLisaTextItalic.ttf" "$HOME/.local/share/fonts/MonoLisa/"
-```
-
-The installed directory should contain exactly four font files:
-
-```text
-~/.local/share/fonts/MonoLisa/
-├── MonoLisaCodeItalic.ttf
-├── MonoLisaCodeUpright.ttf
-├── MonoLisaTextItalic.ttf
-└── MonoLisaTextUpright.ttf
+cp -- "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaText/ttf/"*.ttf "$HOME/.local/share/fonts/MonoLisa/"
 ```
 
 Refresh the Fontconfig cache:
@@ -327,12 +381,12 @@ Refresh the Fontconfig cache:
 fc-cache -f
 ```
 
-Administrator privileges are not necessary for this
-current-user installation.
+Use either graphical installation or manual installation,
+not both.
 
 ### 7. Verify the replacement fonts
 
-List the installed MonoLisa font file paths:
+List the installed MonoLisa font families and file paths:
 
 ```zsh
 fc-list --format '%{family}\t%{file}\n' | grep -i monolisa | sort -u
@@ -346,52 +400,70 @@ List only the unique installed font file paths:
 fc-list --format '%{file}\n' | grep -i monolisa | sort -u
 ```
 
-Expected result:
+The expected result is four unique installed font files:
 
 ```text
-/home/nico/.local/share/fonts/MonoLisa/MonoLisaCodeItalic.ttf
-/home/nico/.local/share/fonts/MonoLisa/MonoLisaCodeUpright.ttf
-/home/nico/.local/share/fonts/MonoLisa/MonoLisaTextItalic.ttf
-/home/nico/.local/share/fonts/MonoLisa/MonoLisaTextUpright.ttf
+MonoLisaCodeItalic.ttf
+MonoLisaCodeUpright.ttf
+MonoLisaTextItalic.ttf
+MonoLisaTextUpright.ttf
 ```
 
-The home directory will vary by user.
+The complete installed file paths may vary depending on
+the font installation method.
+
+For current-user installation, the files should normally
+reside somewhere within `~/.local/share/fonts/`.
 
 Variable fonts may produce multiple Fontconfig entries for
 different styles and weights within a single font file.
 
 This is normal and does not indicate duplicate installations.
 
-The unique installed file paths should correspond to the four
-expected font files.
+Verify that no previous MonoLisa fonts or unintended
+duplicate installations remain in other locations.
 
-Verify that no MonoLisa fonts remain installed in other locations.
+If the newly installed fonts are not yet visible, refresh
+the Fontconfig cache and repeat the verification:
+
+```zsh
+fc-cache -f
+```
 
 #### Verify font version and file integrity
 
 Inspect the installed font metadata:
 
 ```zsh
-fc-scan --format '%{family}\t%{fontversion}\t%{file}\n' "$HOME/.local/share/fonts/MonoLisa" | sort -u
+fc-list --format '%{family}\t%{fontversion}\t%{file}\n' | grep -i monolisa | sort -u
 ```
 
-Fontconfig reports fontversion as an encoded integer rather than
-necessarily displaying the upstream release version directly.
+Fontconfig reports fontversion as an encoded integer rather
+than necessarily displaying the upstream release version directly.
 
 To confirm that the installed files exactly match the selected
-release, calculate SHA-256 checksums of the downloaded fonts:
+release, calculate SHA-256 checksums of the downloaded fonts.
+
+For example, using v3.001:
 
 ```zsh
 sha256sum "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaCode/ttf/"*.ttf "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaText/ttf/"*.ttf
 ```
 
-Calculate SHA-256 checksums of the installed fonts:
+Calculate SHA-256 checksums of the installed MonoLisa font files
+using the actual paths reported by Fontconfig:
 
 ```zsh
-sha256sum "$HOME/.local/share/fonts/MonoLisa/"*.ttf
+fc-list --format '%{family}\t%{file}\n' | grep -i monolisa | cut -f2 | sort -u | while IFS= read -r font; do sha256sum -- "$font"; done
 ```
 
-The checksum for each corresponding filename must match.
+The checksum for each corresponding font file must match.
+
+This verification works regardless of whether graphical
+installation or manual installation was used.
+
+Completely restart applications using MonoLisa after
+installation.
 
 ## Windows - PowerShell
 

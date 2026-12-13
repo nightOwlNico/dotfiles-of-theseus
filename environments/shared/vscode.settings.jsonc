@@ -9,7 +9,7 @@
   "editor.cursorBlinking": "phase",
   "editor.cursorStyle": "block-outline",
   "editor.detectIndentation": false,
-  "editor.fontFamily": "MonoLisa",
+  "editor.fontFamily": "MonoLisaCode",
   "editor.fontSize": 15,
   // ====================Formatting====================
   "editor.formatOnSave": true,

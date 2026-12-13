@@ -168,3 +168,9 @@ function ls-after-cd {
 
 add-zsh-hook chpwd ls-after-cd
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ls After Every cd ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+# ================================== Starshp ==================================
+# https://starship.rs/#zsh
+# "Add the following to the end of ~/.zshrc"
+Invoke-Expression (&starship init powershell)
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Starshp ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

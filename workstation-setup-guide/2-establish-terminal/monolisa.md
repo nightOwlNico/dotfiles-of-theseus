@@ -386,81 +386,75 @@ not both.
 
 ### 7. Verify the replacement fonts
 
-List the installed MonoLisa font families and file paths:
+List the installed MonoLisa font families, version metadata,
+and file paths:
 
 ```zsh
-fc-list --format '%{family}\t%{file}\n' | grep -i monolisa | sort -u
+fc-list --format '%{family}\t%{fontversion}\t%{file}\n' | grep -i monolisa | sort -u
 ```
 
-Verify that both MonoLisa Code and MonoLisa Text are available.
-
-List only the unique installed font file paths:
-
-```zsh
-fc-list --format '%{file}\n' | grep -i monolisa | sort -u
-```
-
-The expected result is four unique installed font files:
+Example verified output for v3.001:
 
 ```text
-MonoLisaCodeItalic.ttf
-MonoLisaCodeUpright.ttf
-MonoLisaTextItalic.ttf
-MonoLisaTextUpright.ttf
+MonoLisaCode    196674    /home/nico/.local/share/fonts/MonoLisaCodeItalic.ttf
+MonoLisaCode    196674    /home/nico/.local/share/fonts/MonoLisaCodeUpright.ttf
+MonoLisaText    196674    /home/nico/.local/share/fonts/MonoLisaTextItalic.ttf
+MonoLisaText    196674    /home/nico/.local/share/fonts/MonoLisaTextUpright.ttf
 ```
 
-The complete installed file paths may vary depending on
-the font installation method.
+Confirm that:
 
-For current-user installation, the files should normally
-reside somewhere within `~/.local/share/fonts/`.
+- Both MonoLisaCode and MonoLisaText are available.
+- All four variable font files are present.
+- The installed fonts report the expected version metadata.
+- No previous or duplicate MonoLisa installations remain.
+
+Fontconfig reports fontversion as an encoded integer rather
+than displaying the human-readable upstream release version.
 
 Variable fonts may produce multiple Fontconfig entries for
 different styles and weights within a single font file.
-
 This is normal and does not indicate duplicate installations.
 
-Verify that no previous MonoLisa fonts or unintended
-duplicate installations remain in other locations.
+Graphical installation was verified on Pop!\_OS 24.04 LTS
+with COSMIC. The font installer automatically placed all
+four font files directly inside:
 
-If the newly installed fonts are not yet visible, refresh
+    ~/.local/share/fonts/
+
+No manual directory creation or copying was necessary.
+
+If the newly installed fonts are not visible, refresh
 the Fontconfig cache and repeat the verification:
 
 ```zsh
 fc-cache -f
 ```
 
-#### Verify font version and file integrity
+#### Optional: Verify exact font file integrity
 
-Inspect the installed font metadata:
+SHA-256 checksum verification provides additional confirmation
+that the installed fonts are byte-for-byte identical to the
+selected downloaded release.
 
-```zsh
-fc-list --format '%{family}\t%{fontversion}\t%{file}\n' | grep -i monolisa | sort -u
-```
+This is particularly useful when upgrading between releases
+that use identical font filenames.
 
-Fontconfig reports fontversion as an encoded integer rather
-than necessarily displaying the upstream release version directly.
-
-To confirm that the installed files exactly match the selected
-release, calculate SHA-256 checksums of the downloaded fonts.
-
-For example, using v3.001:
+For example, using v3.001, calculate the checksums of the
+downloaded font files:
 
 ```zsh
 sha256sum "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaCode/ttf/"*.ttf "$HOME/dotfiles-of-theseus/external-resources/monolisa/v3.001/MonoLisaText/ttf/"*.ttf
 ```
 
-Calculate SHA-256 checksums of the installed MonoLisa font files
-using the actual paths reported by Fontconfig:
+Calculate the checksums of the installed font files using
+the actual installed paths reported by Fontconfig:
 
 ```zsh
 fc-list --format '%{family}\t%{file}\n' | grep -i monolisa | cut -f2 | sort -u | while IFS= read -r font; do sha256sum -- "$font"; done
 ```
 
 The checksum for each corresponding font file must match.
-
-This verification works regardless of whether graphical
-installation or manual installation was used.
 
 Completely restart applications using MonoLisa after
 installation.

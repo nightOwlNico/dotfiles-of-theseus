@@ -26,7 +26,7 @@ Installation date:
 
 ### Windows - PowerShell
 
-Installation date:
+Installation date: 2026-Dec-12
 
 <!--
 The commercially licensed font files, downloaded ZIP archives,

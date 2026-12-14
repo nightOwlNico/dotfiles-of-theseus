@@ -176,6 +176,6 @@
   "editor.tokenColorCustomizations": {},
   "workbench.secondarySideBar.defaultVisibility": "visible",
   "chat.viewSessions.orientation": "stacked",
-  "workbench.productIconTheme": "viraUIIcons"
+  "workbench.productIconTheme": "viraUIIcons",
   // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 }

@@ -15,6 +15,11 @@ git remote set-head origin --auto
 git branch --set-upstream-to=origin/main main
 ```
 
+```sh
+wt switch main
+git pull
+```
+
 Replace `<url>` with the repository URL and `<project>` with the destination directory.
 
 **This guide assumes the remote repository's default branch is `main`.** All commands below use that convention.

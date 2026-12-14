@@ -1,10 +1,12 @@
 # Clone a repository as a bare repository with Worktrunk
 
-## Bare repository layout
+## Clone and set up the repository
 
-A bare repository has no working tree of its own. Git data lives in `<project>/.git`, and Worktrunk creates linked worktrees beside that directory. The `main` branch is a worktree like any other branch.
+Use this guide when you want to clone a repository **as a bare repository** so that Worktrunk can manage its linked worktrees. This is a one-time setup for each repository, not a guide to everyday worktree or feature-branch commands.
 
-Cloning a bare repository into `<project>/.git` puts the repository data in the hidden `.git` directory:
+**Prerequisites:** Git and Worktrunk are installed, and Worktrunk's shell integration is enabled (see `worktrunk.md`). The remote repository's default branch must be **`main`**.
+
+Replace `<url>` with the repository URL and `<project>` with the new local directory name, then run these commands from the directory where you want the project created:
 
 ```sh
 git clone --bare --single-branch <url> <project>/.git
@@ -15,254 +17,117 @@ git remote set-head origin --auto
 git branch --set-upstream-to=origin/main main
 ```
 
+Create the initial `main` worktree:
+
 ```sh
 wt switch main
+```
+
+**If Worktrunk asks whether to place worktrees at `<project>/main`, answer `y`.** With shell integration enabled, `wt switch` changes your terminal's directory to the new `main` worktree.
+
+Finally, from **inside `<project>/main`**, run:
+
+```sh
 git pull
 ```
 
-Replace `<url>` with the repository URL and `<project>` with the destination directory.
+If your shell did not automatically switch into `main`, change into `<project>/main` manually before running `git pull`.
 
-**This guide assumes the remote repository's default branch is `main`.** All commands below use that convention.
+**That's the complete setup.** You now have a bare repository with one checked-out `main` worktree. Your usual Git commands work inside that worktree, while Worktrunk manages additional worktrees when you need them.
 
-### Why use `--single-branch`?
+## Resulting directory layout
 
-The initial `--single-branch` clone fetches only the remote's default branch (`main`) and creates its local branch.
+```text
+<project>/
+├── .git/       # Shared bare Git repository (Git data, not source files)
+└── main/       # Linked worktree with the checked-out source files
+```
 
-By default, `git clone --bare` behaves differently from a normal clone: it creates local branches for all branches on the remote, rather than initially creating just the default local branch.
+The bare `.git/` directory stores commits, branches, and other shared Git data. The `main/` folder contains your editable source files and a small `.git` pointer file connecting it to the shared repository. Future worktrees can sit alongside `main/`.
 
-Using `--single-branch` avoids creating those unnecessary local branches. You can then create local feature branches individually as you need them.
+Storing the bare repository at `<project>/.git` keeps Git's internal files out of the parent directory without needing a separate `.bare/` folder and `.git` forwarding file.
 
-The following commands deliberately broaden the fetch configuration to all remote branches:
+## Why the setup uses these commands
+
+### `git clone --bare --single-branch`
+
+A bare repository has no checked-out files of its own. All editable copies are linked worktrees, including `main`.
+
+A regular clone typically creates one local branch and remote-tracking references for the remote branches. A **bare** clone behaves differently: without `--single-branch`, it initially copies remote branch heads directly into local branch names.
+
+Adding `--single-branch` means the initial bare clone creates only the remote's default branch (`main`) as a local branch. You can create other local branches later when you actually need them.
+
+This is **not** a shallow clone: it still retrieves the full history reachable from the selected branch. Also, the subsequent `git fetch origin` deliberately fetches all configured remote branches, so `--single-branch` is primarily about avoiding unwanted **local branch names**, not permanently limiting downloaded history.
+
+### Configure the fetch refspec and fetch
 
 ```sh
 git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
 git fetch origin
 ```
 
-The fetch refspec establishes the mapping for remote-tracking branches such as `origin/main` and `origin/feature`. The subsequent fetch downloads the required Git objects and creates those remote-tracking references.
+Bare cloning doesn't automatically configure the conventional remote-tracking branch mapping. The refspec tells Git to keep remote branches under names such as `origin/main` and `origin/feature-name`. The fetch populates those references and retrieves their necessary objects.
 
-Because this sequence fetches all branches immediately after cloning, `--single-branch` does **not** leave the repository with only one remote branch available, nor does it avoid downloading the other branches' required histories.
+These **remote-tracking references are not local branches or worktree folders**. They let you see the team's remote branches without creating editable copies of each one.
 
-Its practical benefit is controlling which **local branches** exist:
+The initial setup fetches all branches, matching Worktrunk's documented instructions. You can choose narrower fetches later if your workflow only needs updates to `main`; that is outside the scope of this cloning guide.
 
-- With `--single-branch`, only `main` is initially created as a local branch.
-- Without `--single-branch`, the bare clone initially creates local branches corresponding to all remote branches.
-- After the wildcard fetch, both approaches have access to the remote-tracking branches, but the single-branch approach avoids unnecessary local branches.
-
-Remote-tracking branches do not create worktrees or checked-out source directories.
-
-`--single-branch` is also not a shallow clone. The initial clone still retrieves the full history reachable from the selected branch unless additional options are specified.
-
-### Why configure `origin/HEAD`?
+### Record the remote's default branch
 
 ```sh
 git remote set-head origin --auto
 ```
 
-This records the remote's default branch as `origin/HEAD`.
+This asks the server which branch is its default and records it as `origin/HEAD` (pointing to `origin/main` for repositories covered by this guide).
 
-Because the default branch is `main`, `origin/HEAD` points to `origin/main`.
+This **does not** set the upstream of your local `main` branch.
 
-This does **not** configure the upstream relationship of your local `main` branch. That is handled separately.
-
-### Why set the main branch's upstream?
+### Set local `main` to track `origin/main`
 
 ```sh
 git branch --set-upstream-to=origin/main main
 ```
 
-Unlike a normal clone, a bare clone does not automatically establish the conventional upstream tracking relationship for its local `main` branch.
+Unlike a conventional clone, the bare clone doesn't automatically provide the usual upstream tracking relationship for local `main`.
 
-This additional command explicitly connects the local `main` branch to `origin/main`.
+This one-time addition tells Git that local `main` tracks `origin/main`. As a result, ordinary `git pull` knows which branch to fetch and integrate, and `git status` can report ahead/behind information. It also establishes the tracking relationship used by normal push behavior.
 
-This lets you use familiar Git commands such as:
+This setting isn't required to create worktrees, but it restores the familiar behavior of `main` in a conventional clone.
+
+### Create the `main` worktree
 
 ```sh
-git pull
-git push
+wt switch main
 ```
 
-from the `main` worktree without specifying `origin main` each time.
+The clone already created a **local branch** named `main`, but a bare repository doesn't check out source files. `wt switch main` gives that existing branch its own worktree; `--create` isn't needed.
 
-It also allows `git status` to report whether the local branch is ahead of or behind its upstream.
+When Worktrunk detects that the bare repository lives at `<project>/.git`, it can offer to configure the worktree path so that worktrees appear inside `<project>/` instead of beside it. Accept the prompt.
 
-Without this configuration, the worktree can still be created and used, but plain `git pull` may fail because Git doesn't know which upstream branch to pull from.
-
-This command is optional for Worktrunk itself, but recommended for normal Git usage.
-
-It assumes both the local `main` branch and its `origin/main` reference already exist, which the preceding commands establish.
-
-## Configure the worktree path
-
-With:
-
-```toml
-worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
-```
-
-worktrees become subdirectories of `<project>/`:
-
-```text
-<project>/
-├── .git/       # Shared bare Git repository
-├── main/       # Main branch worktree
-├── feature/    # Feature branch worktree
-└── bugfix/     # Bugfix branch worktree
-```
-
-On the first `wt switch` in a bare repository at a hidden path (`.git`, `.bare`), Worktrunk detects that its default template would produce paths like `<project>/.git.main` and offers a fix:
-
-```text
-▲ Bare repo at <project>/.git — worktrees will be at <project>/.git.main
-❯ Configure worktree-path to place worktrees at <project>/main? [y/N/?]
-```
-
-**Accept this prompt (`y`).**
-
-Worktrunk writes a project-scoped entry to your user configuration:
+The Worktrunk setting it creates is project-specific and typically looks like:
 
 ```toml
 [projects."<repository-identifier>"]
 worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
 ```
 
-The user configuration is located at:
+Worktrunk saves this in its user configuration. You can inspect the effective settings with `wt config show` from a worktree. Different repositories can use different naming rules; those rules belong in Worktrunk configuration, not in this generic Git cloning procedure.
 
-- Windows: `%APPDATA%\worktrunk\config.toml`
-- macOS/Linux: `~/.config/worktrunk/config.toml`
-
-Run `wt config show` from inside a worktree to find the project's identifier (`Identifier: …` in the `PROJECT CONFIG` section).
-
-Project-specific configuration allows different repositories to use different worktree naming conventions.
-
-For example, if you want to use only the final portion of a branch name, you can configure:
-
-```toml
-worktree-path = "{{ repo_path }}/../{{ branch | basename | sanitize }}"
-```
-
-This converts a branch such as `5.4.1.0/NA/feature-name` into a worktree folder named `feature-name`.
-
-These are Worktrunk settings, not Git per-worktree configuration settings. They do not require enabling `extensions.worktreeConfig`.
-
-## Create the first worktree
-
-After the initial cloning and Git configuration commands, create the worktree for `main`:
-
-```sh
-wt switch main
-```
-
-For a freshly cloned bare repository, `main` already exists locally. Therefore, `wt switch main` (without `--create`) creates its worktree using the existing local branch.
-
-Accept Worktrunk's worktree-path configuration prompt if it appears.
-
-With Worktrunk's shell integration installed, your terminal automatically switches into the newly created worktree. Otherwise, manually change into `<project>/main`.
-
-### Update the local main branch
-
-Once inside the `main` worktree, run:
+### Update the newly checked-out `main`
 
 ```sh
 git pull
 ```
 
-Because the upstream relationship was established during initial setup, Git knows to pull from `origin/main`.
+Run this **inside the `main` worktree**. The upstream relationship you configured makes a plain `git pull` work as expected.
 
-This ensures the local `main` branch incorporates the latest remote changes.
+The earlier `git fetch origin` updated the remote-tracking reference `origin/main`, but didn't move your local `main` branch. If new commits arrived on the server between cloning and fetching, this pull incorporates them into the local `main` worktree. Immediately after cloning, it will often say `Already up to date.`
 
-**Why this matters:** The earlier `git fetch origin` updated the remote-tracking reference `origin/main`, but fetching alone does not update the local `main` branch.
+`--ff-only` is an optional safety preference, not a requirement of this setup.
 
-If someone pushed commits between the initial clone and the subsequent fetch, the local branch could be slightly behind.
+## What is different from Worktrunk's official bare-clone instructions?
 
-Running `git pull` from the `main` worktree brings it up to date.
-
-For a fresh clone, Git will typically report `Already up to date.`
-
-No `--ff-only` flag is required for this setup. It is an optional Git safety preference.
-
-## Create new feature worktrees from the latest remote main
-
-When creating a new feature, you generally want to start from the latest remote `main`, regardless of whether your local `main` worktree has been updated recently.
-
-From any existing worktree in the repository:
-
-```sh
-git fetch origin main
-wt switch --create <feature-branch> --base=origin/main
-```
-
-For example:
-
-```sh
-git fetch origin main
-wt switch --create feature-my-task --base=origin/main
-```
-
-The first command fetches only the remote `main` branch and updates `origin/main`.
-
-The second command creates a new local feature branch and worktree directly from the latest fetched `origin/main`.
-
-**This avoids needing to switch to local `main` and pull before creating every feature branch.**
-
-Worktrunk's default `wt switch --create <branch>` behavior normally starts a new branch from the local default branch (`main`). If local `main` is behind `origin/main`, the new feature could start behind too.
-
-Explicitly specifying `--base=origin/main` prevents that.
-
-Because the new feature branch has a different name from `origin/main`, Worktrunk does not make `origin/main` its upstream.
-
-You can publish the feature branch using your normal Git workflow:
-
-```sh
-git push
-```
-
-With standard Git push configuration, Git will suggest a command such as:
-
-```sh
-git push --set-upstream origin <feature-branch>
-```
-
-After establishing that upstream relationship, subsequent `git push` commands work normally.
-
-### Why use `git fetch origin main` instead of `git fetch origin`?
-
-Both commands work with the configured wildcard fetch refspec:
-
-- `git fetch origin` fetches all configured remote branches.
-- `git fetch origin main` fetches only the remote `main` branch.
-
-Both update `origin/main`.
-
-For a large team with many remote branches, the targeted fetch is useful during everyday development because you typically only need the latest `main` when creating a new feature.
-
-The initial setup deliberately uses `git fetch origin`, matching Worktrunk's documented configuration and establishing all remote-tracking branches.
-
-Future targeted fetches do not change that configuration.
-
-## Verify the setup
-
-After creating the first worktree, you can inspect the repository:
-
-```sh
-git branch
-git branch -vv
-git branch -r
-git worktree list
-```
-
-These commands show:
-
-- `git branch` — Local branches. Initially, this should contain only `main`.
-- `git branch -vv` — Local branches and their upstream tracking information.
-- `git branch -r` — Remote-tracking branches such as `origin/main`.
-- `git worktree list` — The bare repository and its linked worktrees.
-
-After creating feature worktrees, each feature adds its own local branch and worktree, while all worktrees continue sharing the same underlying Git repository.
-
-## How this differs from the generic Worktrunk bare-clone directions
-
-Worktrunk's generic directions use:
+Worktrunk documents this core sequence:
 
 ```sh
 git clone --bare <url> <project>/.git
@@ -272,48 +137,20 @@ git fetch origin
 git remote set-head origin --auto
 ```
 
-This guide preserves Worktrunk's recommended bare-repository layout and remote-tracking setup, with the following additions:
+This guide keeps that design and makes three intentional additions:
 
-1. **`--single-branch` during cloning**
+1. **`--single-branch` on the clone:** avoids initially creating local branches for every teammate's remote branch. The later wildcard fetch still creates normal `origin/*` references.
+2. **`git branch --set-upstream-to=origin/main main`:** restores the normal upstream relationship so plain `git pull` works in the `main` worktree.
+3. **`wt switch main`, then `git pull`:** creates the editable main worktree and brings it up to date.
 
-   Prevents the bare clone from initially creating local branches for every remote branch. Only `main` is initially created locally.
-
-   The subsequent wildcard fetch still retrieves all remote branches as remote-tracking references.
-
-2. **Explicit upstream configuration for main**
-
-   ```sh
-   git branch --set-upstream-to=origin/main main
-   ```
-
-   Restores the familiar upstream tracking behavior normally provided by a conventional clone, allowing plain `git pull` and `git push` from `main`.
-
-3. **Pulling after creating the main worktree**
-
-   ```sh
-   git pull
-   ```
-
-   Ensures local `main` is updated after the initial fetch. This is usually a no-op immediately after cloning, but ensures the worktree is current.
-
-4. **Explicitly basing new features on `origin/main`**
-
-   ```sh
-   git fetch origin main
-   wt switch --create <feature-branch> --base=origin/main
-   ```
-
-   Ensures every new feature starts from the latest fetched remote main without requiring local `main` to be updated first.
-
-The first two additions change the initial Git setup. The last two document the recommended workflow once Worktrunk is configured.
-
-None of these changes requires Git's optional `extensions.worktreeConfig` extension, additional remotes, or special per-worktree Git configuration.
+No additional remotes, `.bare/` forwarding file, or `extensions.worktreeConfig` setting is needed.
 
 ## References
 
 - [Worktrunk — Bare repository layout and setup](https://worktrunk.dev/tips-patterns/)
-- [Worktrunk — Configuration and worktree paths](https://worktrunk.dev/config/)
-- [Worktrunk — Creating and switching worktrees](https://worktrunk.dev/switch/)
-- [Git — git-clone documentation](https://git-scm.com/docs/git-clone)
-- [Git — git-fetch documentation](https://git-scm.com/docs/git-fetch)
-- [Git — git-pull documentation](https://git-scm.com/docs/git-pull)
+- [Worktrunk — Configuration](https://worktrunk.dev/config/)
+- [Worktrunk — Shell integration](https://worktrunk.dev/shell-integration/)
+- [Git — git-clone](https://git-scm.com/docs/git-clone)
+- [Git — git-remote](https://git-scm.com/docs/git-remote)
+- [Git — git-fetch](https://git-scm.com/docs/git-fetch)
+- [Git — git-pull](https://git-scm.com/docs/git-pull)

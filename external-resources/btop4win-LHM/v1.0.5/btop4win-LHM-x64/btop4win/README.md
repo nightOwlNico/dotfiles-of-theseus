@@ -8,23 +8,21 @@
 [![Sponsor](https://img.shields.io/badge/-Sponsor-red?logo=github)](https://github.com/sponsors/aristocratos)
 [![Coffee](https://img.shields.io/badge/-Buy%20me%20a%20Coffee-grey?logo=Ko-fi)](https://ko-fi.com/aristocratos)
 
-
-
 ## Index
 
-* [News](#news)
-* [Documents](#documents)
-* [Description](#description)
-* [Features](#features)
-* [Themes](#themes)
-* [Support and funding](#support-and-funding)
-* [Prerequisites](#prerequisites) (Read this if you are having issues!)
-* [Screenshots](#screenshots)
-* [Keybindings](#help-menu)
-* [Installation](#installation)
-* [Compilation](#compilation)
-* [Configurability](#configurability)
-* [License](#license)
+- [News](#news)
+- [Documents](#documents)
+- [Description](#description)
+- [Features](#features)
+- [Themes](#themes)
+- [Support and funding](#support-and-funding)
+- [Prerequisites](#prerequisites) (Read this if you are having issues!)
+- [Screenshots](#screenshots)
+- [Keybindings](#help-menu)
+- [Installation](#installation)
+- [Compilation](#compilation)
+- [Configurability](#configurability)
+- [License](#license)
 
 ## News
 
@@ -42,17 +40,17 @@ Made some fixes for detecting GPU memory on integrated GPU's and overall detecti
 
 The 2 available packages are now:
 
-* btop4win:
+- btop4win:
 
-    Has no support for GPU monitoring, CPU temperature monitoring and does not have accurate CPU clock monitoring.
-    
-    Does not require admin rights to run. (But it's still higly recommended to run as admin, otherwise some process information will be missing.)
+  Has no support for GPU monitoring, CPU temperature monitoring and does not have accurate CPU clock monitoring.
 
-* btop4win-LHM
+  Does not require admin rights to run. (But it's still higly recommended to run as admin, otherwise some process information will be missing.)
 
-    Has full GPU monitoring, etc. using Libre Hardware Monitor, DLL's included in the package, ([source](https://github.com/aristocratos/LHM-CppExport)).
+- btop4win-LHM
 
-    Requires admin rights to run.
+  Has full GPU monitoring, etc. using Libre Hardware Monitor, DLL's included in the package, ([source](https://github.com/aristocratos/LHM-CppExport)).
+
+  Requires admin rights to run.
 
 ##### 28 August 2022
 
@@ -60,19 +58,19 @@ Release of btop4win v1.0.0
 
 There are 2 packages to choose from in the releases: btop4win and btop4win-OHMR.
 
-* btop4win:
+- btop4win:
 
-    Has no support for GPU monitoring, CPU temperature monitoring and does not have accurate CPU clock monitoring. But it does not require admin rights to run.
+  Has no support for GPU monitoring, CPU temperature monitoring and does not have accurate CPU clock monitoring. But it does not require admin rights to run.
 
-* btop4win-OHMR:
+- btop4win-OHMR:
 
-    Has full GPU monitoring, etc. using a modified version of Open Hardware Monitor Report included in the package, ([source](https://github.com/aristocratos/openhardwaremonitor)).
+  Has full GPU monitoring, etc. using a modified version of Open Hardware Monitor Report included in the package, ([source](https://github.com/aristocratos/openhardwaremonitor)).
 
-    It does however requires admin rights to run.
+  It does however requires admin rights to run.
 
-    It currently works by messaging by a text file which isn't ideal.
+  It currently works by messaging by a text file which isn't ideal.
 
-    Ideas and code contributions for optimizing the communication between the C# code of Open Hardware Monitor Report and the C++ code of btop4win are very welcome!
+  Ideas and code contributions for optimizing the communication between the C# code of Open Hardware Monitor Report and the C++ code of btop4win are very welcome!
 
 ##### 27 Mars 2022
 
@@ -113,23 +111,23 @@ A recommended terminal if you're not running Windows 11 (Where it's included by 
 
 ## Features
 
-* Easy to use, with a game inspired menu system.
-* Full mouse support, all buttons with a highlighted key is clickable and mouse scroll works in process list and menu boxes.
-* Fast and responsive UI with UP, DOWN keys process selection.
-* Function for showing detailed stats for selected process/service.
-* Ability to filter processes/services.
-* Easy switching between sorting options.
-* Tree view of processes.
-* Terminate processes.
-* Start/stop/pause/continue services
-* Set start-type for services
-* UI menu for changing all config file options.
-* Auto scaling graph for network usage.
-* Shows IO activity and speeds for disks
-* Battery meter
-* Selectable symbols for the graphs
-* Custom presets
-* And more...
+- Easy to use, with a game inspired menu system.
+- Full mouse support, all buttons with a highlighted key is clickable and mouse scroll works in process list and menu boxes.
+- Fast and responsive UI with UP, DOWN keys process selection.
+- Function for showing detailed stats for selected process/service.
+- Ability to filter processes/services.
+- Easy switching between sorting options.
+- Tree view of processes.
+- Terminate processes.
+- Start/stop/pause/continue services
+- Set start-type for services
+- UI menu for changing all config file options.
+- Auto scaling graph for network usage.
+- Shows IO activity and speeds for disks
+- Battery meter
+- Selectable symbols for the graphs
+- Custom presets
+- And more...
 
 ## Themes
 
@@ -153,24 +151,24 @@ Any support is greatly appreciated!
 
 For best experience, a terminal with support for:
 
-* 24-bit truecolor
-* 256-color terminals are supported through 24-bit to 256-color conversion when setting "truecolor" to False in the options or with "-lc/--low-color" arguments.
-* 16 color TTY mode will be activated if a real tty device is detected. Can be forced with "-t/--tty_on" arguments.
-* Wide characters (Are sometimes problematic in web-based terminals)
+- 24-bit truecolor
+- 256-color terminals are supported through 24-bit to 256-color conversion when setting "truecolor" to False in the options or with "-lc/--low-color" arguments.
+- 16 color TTY mode will be activated if a real tty device is detected. Can be forced with "-t/--tty_on" arguments.
+- Wide characters (Are sometimes problematic in web-based terminals)
 
 Also needs a UTF8 locale and a font that covers:
 
-* Unicode Block “Braille Patterns” U+2800 - U+28FF (Not needed in TTY mode or with graphs set to type: block or tty.)
-* Unicode Block “Geometric Shapes” U+25A0 - U+25FF
-* Unicode Block "Box Drawing" and "Block Elements" U+2500 - U+259F
+- Unicode Block “Braille Patterns” U+2800 - U+28FF (Not needed in TTY mode or with graphs set to type: block or tty.)
+- Unicode Block “Geometric Shapes” U+25A0 - U+25FF
+- Unicode Block "Box Drawing" and "Block Elements" U+2500 - U+259F
 
-* Recommended: [The new Windows Terminal](https://github.com/microsoft/terminal)
+- Recommended: [The new Windows Terminal](https://github.com/microsoft/terminal)
 
 ### **Notice (Text rendering issues)**
 
-* If you are having problems with the characters in the graphs not looking like they do in the screenshots, it's likely a problem with your font not having support for some characters used (braille characters etc.).
+- If you are having problems with the characters in the graphs not looking like they do in the screenshots, it's likely a problem with your font not having support for some characters used (braille characters etc.).
 
-* See [Cascadia Code](https://github.com/microsoft/cascadia-code) or [Terminess Powerline](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/Terminus/terminus-ttf-4.40.1) for examples of fonts that includes the needed symbols.
+- See [Cascadia Code](https://github.com/microsoft/cascadia-code) or [Terminess Powerline](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/Terminus/terminus-ttf-4.40.1) for examples of fonts that includes the needed symbols.
 
 ## Screenshots
 
@@ -206,11 +204,11 @@ Also needs a UTF8 locale and a font that covers:
 
 #### Scoop
 
-* [`btop`](https://scoop.sh/#/apps?q=btop&s=0&d=1&o=true)
+- [`btop`](https://scoop.sh/#/apps?q=btop&s=0&d=1&o=true)
   ```powershell
   scoop install btop
   ```
-* [`btop-lhm`](https://scoop.sh/#/apps?q=btop-lhm&s=0&d=1&o=true)
+- [`btop-lhm`](https://scoop.sh/#/apps?q=btop-lhm&s=0&d=1&o=true)
   ```powershell
   scoop install btop-lhm
   ```
@@ -218,26 +216,24 @@ Also needs a UTF8 locale and a font that covers:
 ## Compilation
 
 1. (Optional) For compiling with LibreHardwareMonitor support:
+   - Either download latest release from https://github.com/aristocratos/LHM-CppExport and place the "external" folder in btop4win top folder, or:
 
-    * Either download latest release from https://github.com/aristocratos/LHM-CppExport and place the "external" folder in btop4win top folder, or:
+   - 1. Clone https://github.com/aristocratos/LHM-CppExport and open the solution
 
-    * 1. Clone https://github.com/aristocratos/LHM-CppExport and open the solution
+   - 2. Build Release x64 configuration for CPPdll
 
-    * 2. Build Release x64 configuration for CPPdll
-
-    * 3. Copy all .dll and .lib files from "x64/Release" to "external" folder in top-level of btop4win
+   - 3. Copy all .dll and .lib files from "x64/Release" to "external" folder in top-level of btop4win
 
 2. btop4win
+   - 1. Clone the repository or download source package from latest release.
 
-    * 1. Clone the repository or download source package from latest release.
+   - 2. Open solution with Visual Studio 2022.
 
-    * 2. Open solution with Visual Studio 2022.
+   - 3. Choose between Debug, Release and Release-LHM configurations.
 
-    * 3. Choose between Debug, Release and Release-LHM configurations.
+   - - (Release-LHM sets admin requirement on the binary, LHM_Enabled declaration and needs LHM-CppExport dll's and .lib in "external" folder).
 
-    * * (Release-LHM sets admin requirement on the binary, LHM_Enabled declaration and needs LHM-CppExport dll's and .lib in "external" folder).
-
-    * 4. Build solution.
+   - 4. Build solution.
 
 ## Configurability
 
@@ -367,7 +363,7 @@ show_uptime = True
 check_temp = True
 
 #* Which sensor to use for cpu temperature, use options menu to select from list of available sensors.
-cpu_sensor = 
+cpu_sensor =
 
 #* Show temperatures for cpu cores also if check_temp is True and sensors has been found.
 show_coretemp = True

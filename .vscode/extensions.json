@@ -1,0 +1,24 @@
+{
+  "recommendations": [
+    "be5invis.toml",
+    "eamodio.gitlens",
+    "esbenp.prettier-vscode",
+    "jbockle.jbockle-format-files",
+    "johnnymorganz.stylua",
+    "ms-python.debugpy",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.vscode-python-envs",
+    "ms-vscode.powershell",
+    "naumovs.color-highlight",
+    "oderwat.indent-rainbow",
+    "thqby.vscode-autohotkey2-lsp",
+    "tombi-toml.tombi",
+    "vincaslt.highlight-matching-tag",
+    "vira.vsc-vira-theme",
+    "vscodevim.vim",
+    "vue.volar",
+    "wix.vscode-import-cost",
+    "zovo.zovo-shell-formatter"
+  ]
+}

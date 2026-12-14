@@ -4,6 +4,18 @@
 # Folder name = last part of the branch name
 worktree-path = "{{ repo_path }}/../{{ branch | basename | sanitize }}"
 
+# Usage: wt new <description-or-ticket-description>
+# Example: wt new VERAS-775-lockfileVersion-V2-to-V3
+# Example: wt new implement-Prettier
+#
+# Veras-specific worktree creation:
+# - Fetches the latest origin/main; stops if fetching fails.
+# - Reads the release version from origin/main:VerasReleases/version.txt.
+# - Stops if the version is missing or invalid.
+# - Creates <version>/NA/<suffix> from the latest origin/main.
+# - Uses <suffix> as the worktree folder name.
+#
+# This alias applies only to the Veras project.
 aliases.new = '''
 set -euo pipefail
 

@@ -103,3 +103,6 @@ echo "Creating: $branch"
 
 wt switch --create "$branch" --base=origin/main
 '''
+
+[projects."git.chaosgroup.com/chaos-global/chaos-development/evolvelab/Veras"]
+worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"

@@ -481,8 +481,9 @@ $*Escape:: {
 }
 #HotIf
 
-;--------------------------------------------------------
-; AUTO RELOAD THIS SCRIPT
-;--------------------------------------------------------
-; Reloads when this file or one it includes is saved. See "Reload on save" in logical-app.ahk.
+; =============================== Reload On Save ===============================
+; Keep this section. Without this call, saving this file or one it includes no longer
+; reloads the script. A new `#Include`d file has to be added to the list by hand.
+; See "Reload On Save" in logical-app.ahk.
 ReloadWhenScriptFilesChange([A_ScriptFullPath, A_ScriptDir "\logical-app.ahk", A_ScriptDir "\app-switcher-style.ahk"])
+; ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Reload On Save ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

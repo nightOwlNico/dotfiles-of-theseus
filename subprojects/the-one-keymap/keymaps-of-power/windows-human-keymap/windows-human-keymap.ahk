@@ -1,8 +1,15 @@
+; ================================ Script Setup ================================
+; Keep this section. Without `#SingleInstance Force`, starting the startup task again asks
+; before replacing the running keymap instead of reloading it.
 #Requires AutoHotkey v2.0
 ; The v2 default is #SingleInstance Prompt, which asks before replacing a running copy.
 ; Force replaces it silently, which is what lets the startup task (see
 ; install-startup-task.ps1) be started again as a one-command reload.
 #SingleInstance Force
+; ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Script Setup ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+; =================================== Keymap ===================================
+; Everything in this section is free to change. Saving the file applies it.
 
 ; Ctrl+Q in Google Chrome quits Chrome (Alt+F, then X) - AutoHotkey v2 syntax
 #HotIf WinActive("ahk_exe chrome.exe")
@@ -13,9 +20,14 @@
 }
 #HotIf
 
-;--------------------------------------------------------
-; Reload on save
-;--------------------------------------------------------
+; ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Keymap ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+; =============================== Reload On Save ===============================
+; Keep this section. If a saved version of this file doesn't contain it (deleted, or
+; commented out), that version loads once and then never notices another save. If that
+; happens, restore the section and restart the keymap:
+;   Start-ScheduledTask -TaskName 'Windows Human Keymap (as Admin)'
+;
 ; AutoHotkey reads a script once, when it starts, so an edit does nothing until the script is
 ; reloaded. This watches this file and reloads it when it changes on disk -- however the
 ; change got there: Ctrl+S, auto-save, a formatter, `git pull`. `Reload` keeps the rights
@@ -73,14 +85,16 @@ CheckScriptFilesForChanges() {
     return
   }
   ChangePending := false
-  ; Brief confirmation next to the mouse pointer that the save was picked up.
-  ToolTip("Reloading " A_ScriptName)
+  ; A small window in the middle of the screen for half a second, to confirm the save was
+  ; picked up. NoActivate leaves the focus where it is; +Owner avoids a taskbar button.
+  SplashGui := Gui("+AlwaysOnTop +Disabled -SysMenu +Owner", "AHK Auto-Reload")
+  SplashGui.Add("Text", , "`n  Reloading " A_ScriptName "  `n")
+  SplashGui.Show("NoActivate")
   Sleep(500)
+  SplashGui.Destroy()
   ; If the new version doesn't load -- a syntax error, say -- AutoHotkey shows the error and
   ; this instance simply carries on running the old code. The stamp was already updated
   ; above, so it won't try again until the file is saved again.
   Reload
-  ; Only reached if the reload failed (or for an instant before it takes over).
-  Sleep(1000)
-  ToolTip()
 }
+; ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Reload On Save ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -7,7 +7,7 @@ otherwise their hotkeys don't fire while an administrator window is focused. See
 Startup" in the README.
 
 Each switcher reloads itself, staying elevated, about a second after its own file or a file
-it includes is saved (see "Reload on save" in `logical-app.ahk`), so an edit normally needs
+it includes is saved (see "Reload On Save" in `logical-app.ahk`), so an edit normally needs
 no restart at all. A save with a syntax error shows AutoHotkey's error dialog and leaves the
 old version running; saving the fix reloads it. When a restart is needed anyway -- a switcher
 was exited, say -- do it through that task, never by launching the scripts:

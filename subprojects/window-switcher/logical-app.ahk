@@ -1168,9 +1168,10 @@ SwitcherTrayMenuHandler(ItemName, ItemPos, MyMenu) {
   }
 }
 
-;--------------------------------------------------------
-; Reload on save
-;--------------------------------------------------------
+; =============================== Reload On Save ===============================
+; Keep this section: both switchers call into it, and without it neither reloads when a
+; file is saved. It also needs `MakeSplash`, under "Misc. helpers" below.
+;
 ; AutoHotkey reads a script once, when it starts, so an edit does nothing until the script is
 ; reloaded. This watches the files a script is made of and reloads it when any of them
 ; changes on disk -- however the change got there: Ctrl+S, auto-save, Save All, a formatter,
@@ -1238,6 +1239,8 @@ CheckScriptFilesForChanges() {
   ; Reloading while the window switcher has windows hidden is covered by its `OnExit`.
   Reload
 }
+; ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Reload On Save ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 ;--------------------------------------------------------
 ; Misc. helpers
 ;--------------------------------------------------------

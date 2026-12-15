@@ -288,6 +288,14 @@ $Principal = New-ScheduledTaskPrincipal -UserId $TaskUser -LogonType Interactive
 # every setting that ends or blocks a task applies to it directly, and several defaults
 # are wrong for something meant to stay up.
 #
+# One wrinkle: when the keymap reloads itself after a save, the reloaded copy is a new
+# process that Task Scheduler does not track. From then on the task's state reads Ready
+# instead of Running, and `Stop-ScheduledTask` no longer reaches the keymap (exit it from
+# its tray icon, or run this script with -Uninstall). That is left as it is on purpose:
+# the copy keeps its administrator rights, starting the task again still replaces it, and
+# the alternative -- having the keymap restart itself through the task -- would tie the
+# .ahk to this task's name and break running it by hand.
+#
 # -AllowStartIfOnBatteries
 #     Default: don't start on battery. Booting a laptop unplugged would give no keymap and
 #     nothing on screen to say why.
@@ -314,7 +322,7 @@ $Principal = New-ScheduledTaskPrincipal -UserId $TaskUser -LogonType Interactive
 #
 # Left at their defaults on purpose:
 #   Allow the task to be run on demand: yes. That is what makes the reload above work.
-#   Allow hard termination: yes, so `Stop-ScheduledTask` can always end it.
+#   Allow hard termination: yes, so `Stop-ScheduledTask` can end it (until its first reload).
 #   Hidden: no. It should be easy to find in Task Scheduler.
 #   Run only if idle / only if a network is available / wake the computer to run: no.
 #     None is a condition for a keymap. (The idle sub-settings, "stop on idle end" and

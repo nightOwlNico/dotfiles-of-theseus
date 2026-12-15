@@ -59,12 +59,16 @@ $TaskName = 'Windows Human Keymap (as Admin)'
 # charge (the main worktree, not a short-lived one), and run it again if that ever moves.
 $KeymapScript = Join-Path $PSScriptRoot 'windows-human-keymap.ahk'
 
-# How long after logon to wait before starting. None: the keymap depends on nothing that
-# loads late. It needs no network and no other program, and if it happens to start before
-# the taskbar exists, AutoHotkey adds its tray icon when the taskbar announces itself.
-# Every second of delay is a second where the shortcuts silently don't work.
-# The format is an ISO 8601 duration, e.g. 'PT10S' for ten seconds; '' means no delay.
-$LogonDelay = ''
+# How long after logon to wait before starting, as an ISO 8601 duration ('' for none).
+# The keymap's hotkeys depend on nothing that loads late, but its tray icon does: with no
+# delay the task fires a few seconds before Explorer has created the taskbar, and the
+# keymap then runs with no icon -- working, but with nothing to right-click to reload or
+# exit it. A program normally gets a second chance, because the taskbar announces itself
+# when it appears, but Windows does not deliver that announcement from Explorer to an
+# elevated process. (Seen on a real logon: started 3 seconds before Explorer, no icon,
+# hotkeys fine.) Ten seconds puts the start safely after the taskbar exists, at the cost
+# of the shortcuts being absent for those first seconds of a session.
+$LogonDelay = 'PT10S'
 
 #------------------------------------------------------------------------------------------
 # Why a scheduled task, and why elevated

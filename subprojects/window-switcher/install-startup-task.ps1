@@ -202,6 +202,26 @@ function Resolve-AutoHotkey {
   throw 'Could not find AutoHotkey v2. Install it, or pass -AutoHotkeyPath <path to AutoHotkey64.exe>.'
 }
 
+# Parses a script without running it, and returns AutoHotkey's exit code (0 means it parses)
+# with whatever it printed. AutoHotkey is a windowed program, which PowerShell does not wait
+# for when it is simply called, so it is started with -Wait and its output goes to files.
+# /ErrorStdOut sends a parse error to that output (the error stream) instead of opening a dialog.
+function Test-AutoHotkeyScript([string]$Interpreter, [string]$ScriptPath) {
+  $OutputFile = [IO.Path]::GetTempFileName()
+  $ErrorFile = [IO.Path]::GetTempFileName()
+  try {
+    $Process = Start-Process -FilePath $Interpreter `
+      -ArgumentList "/ErrorStdOut /validate `"$ScriptPath`"" `
+      -Wait -PassThru -WindowStyle Hidden `
+      -RedirectStandardOutput $OutputFile -RedirectStandardError $ErrorFile
+    return [pscustomobject]@{
+      ExitCode = $Process.ExitCode
+      Output   = "$(Get-Content -LiteralPath $OutputFile -Raw)$(Get-Content -LiteralPath $ErrorFile -Raw)".Trim()
+    }
+  } finally {
+    Remove-Item -LiteralPath $OutputFile, $ErrorFile -ErrorAction SilentlyContinue
+  }
+}
 #------------------------------------------------------------------------------------------
 # Uninstall
 #------------------------------------------------------------------------------------------
@@ -239,11 +259,10 @@ $AutoHotkey = Resolve-AutoHotkey
 # Parse each script without running it. A script with a syntax error would otherwise be
 # registered happily and then greet every logon with an error dialog. Validating the two
 # switchers also covers the files they include (logical-app.ahk, app-switcher-style.ahk).
-# /ErrorStdOut sends a parse error here instead of opening a dialog.
 foreach ($File in @($LauncherScript) + $SwitcherScripts) {
-  $ValidationOutput = & $AutoHotkey /ErrorStdOut /validate $File
-  if ($LASTEXITCODE -ne 0) {
-    throw "$File does not parse, so nothing was changed:`n$($ValidationOutput -join "`n")"
+  $Validation = Test-AutoHotkeyScript $AutoHotkey $File
+  if ($Validation.ExitCode -ne 0) {
+    throw "$File does not parse, so nothing was changed:`n$($Validation.Output)"
   }
 }
 

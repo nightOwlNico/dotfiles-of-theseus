@@ -484,9 +484,5 @@ $*Escape:: {
 ;--------------------------------------------------------
 ; AUTO RELOAD THIS SCRIPT
 ;--------------------------------------------------------
-~^s:: {
-  if WinActive(A_ScriptName) {
-    MakeSplash("AHK Auto-Reload", "`n  Reloading " A_ScriptName "  `n", 500)
-    Reload
-  }
-}
+; Reloads when this file or one it includes is saved. See "Reload on save" in logical-app.ahk.
+ReloadWhenScriptFilesChange([A_ScriptFullPath, A_ScriptDir "\logical-app.ahk", A_ScriptDir "\app-switcher-style.ahk"])

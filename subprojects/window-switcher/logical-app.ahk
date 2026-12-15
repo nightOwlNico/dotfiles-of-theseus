@@ -1169,6 +1169,76 @@ SwitcherTrayMenuHandler(ItemName, ItemPos, MyMenu) {
 }
 
 ;--------------------------------------------------------
+; Reload on save
+;--------------------------------------------------------
+; AutoHotkey reads a script once, when it starts, so an edit does nothing until the script is
+; reloaded. This watches the files a script is made of and reloads it when any of them
+; changes on disk -- however the change got there: Ctrl+S, auto-save, Save All, a formatter,
+; `git pull`. It replaces a Ctrl+S hotkey that only fired while the editor's title contained
+; the script's own name, and so never noticed an edit to an included file such as this one.
+;
+; Each switcher passes its own file plus the files it includes; includes aren't discovered
+; automatically. `Reload` keeps the rights the script already has, so an elevated switcher
+; comes back elevated.
+;
+; It polls once a second instead of subscribing to change notifications: reading the
+; timestamp and size of two or three files costs nothing measurable, and it sidesteps the
+; ways editors save (write to a temporary file, then rename over the original) that make
+; notifications arrive in confusing bursts.
+
+; File path -> the timestamp-and-size it had when last looked at.
+WatchedScriptFiles := Map()
+
+ReloadWhenScriptFilesChange(Files) {
+  for File in Files {
+    WatchedScriptFiles[File] := ScriptFileStamp(File)
+  }
+  SetTimer(CheckScriptFilesForChanges, 1000)
+}
+
+; Modification time alone only has one-second resolution, so the size is included to catch
+; two saves within the same second. "" means the file is missing right now, which happens
+; for an instant during a save-by-rename.
+ScriptFileStamp(File) {
+  try {
+    return FileGetTime(File, "M") "|" FileGetSize(File)
+  } catch {
+    return ""
+  }
+}
+
+CheckScriptFilesForChanges() {
+  ; True from the tick a change is first seen until the files have stopped changing.
+  static ChangePending := false
+  ChangedThisTick := false
+  AnyMissing := false
+  for File, OldStamp in WatchedScriptFiles {
+    NewStamp := ScriptFileStamp(File)
+    if (NewStamp = "") {
+      AnyMissing := true
+    } else if (NewStamp != OldStamp) {
+      WatchedScriptFiles[File] := NewStamp
+      ChangedThisTick := true
+    }
+  }
+  if ChangedThisTick {
+    ChangePending := true
+  }
+  ; Wait for a tick in which nothing moved, so that a save still in progress (or a
+  ; formatter rewriting the file just after it) is never loaded half-written.
+  if (!ChangePending || ChangedThisTick || AnyMissing) {
+    return
+  }
+  ChangePending := false
+  MakeSplash("AHK Auto-Reload", "`n  Reloading " A_ScriptName "  `n", 500)
+  ; If the new version doesn't load -- a syntax error, say -- AutoHotkey shows the error and
+  ; this instance simply carries on running the old code. The stamps were already updated
+  ; above, so it won't try again until the file is saved again.
+  ;
+  ; Reloading while the window switcher has windows hidden is covered by its `OnExit`.
+  Reload
+}
+;--------------------------------------------------------
 ; Misc. helpers
 ;--------------------------------------------------------
 

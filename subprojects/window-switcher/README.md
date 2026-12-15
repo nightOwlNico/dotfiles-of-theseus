@@ -48,8 +48,8 @@ They're designed to be used together, though, so the simplest thing is to instal
 
 1. Install [AutoHotkey v2](https://www.autohotkey.com/)
 2. [Download the entire repository as a zip file](https://github.com/Nico-Andruzzi-Chaos/window-switcher/archive/refs/heads/main.zip) and extract it somewhere permanent.
-3. Set `start-both-window-and-app-switcher.ahk` to run on startup (see below).
-   It launches `app-switcher.ahk` and `window-switcher.ahk` and then exits.
+3. Run `install-startup-task.ps1` to have both start at logon (see below). It sets up
+   `start-both-window-and-app-switcher.ahk`, which launches `app-switcher.ahk` and `window-switcher.ahk` and then exits.
 
 If you only want one of them, the files each needs are:
 
@@ -66,82 +66,55 @@ You can run either script directly instead of using `start-both-window-and-app-s
 
 ### Running on Startup
 
-Nothing launched from the Startup folder can be elevated quietly: ticking "Run as
-administrator" on a shortcut there makes Windows ask at every single logon, and sometimes
-skip the shortcut altogether instead. A scheduled task is the only way to have both
-switchers running as administrator with no prompt — it asks once, while the task is being
-created.
+Run `install-startup-task.ps1` from the extracted folder, in PowerShell:
 
-One task is enough for both of them. `start-both-window-and-app-switcher.ahk` starts the two
-switchers with `Run`, and a program started by an elevated program is elevated too, so
-elevating the launcher hands administrator rights to both switchers before it exits.
+```powershell
+.\install-startup-task.ps1
+```
 
-Put the scripts somewhere permanent first, since moving or renaming them breaks the task, and
-keep the extracted folder together: `logical-app.ahk` has to stay next to the switcher
-scripts, and the app switcher also needs `app-switcher-style.ahk`.
+It asks for administrator rights once, creates a scheduled task that starts both switchers
+elevated at every logon, and starts them straight away. Running it again replaces the task,
+which is what to do after moving the folder, since the task stores the full path.
+`.\install-startup-task.ps1 -Uninstall` removes the task and stops both switchers.
 
-Then open Task Scheduler and choose **Create Task...** — not _Create Basic Task_, whose
-wizard can't set most of what follows.
+Why a scheduled task: nothing launched from the Startup folder can be elevated quietly.
+Ticking "Run as administrator" on a shortcut there makes Windows ask at every single logon,
+and sometimes skip the shortcut altogether instead. A scheduled task is the only way to have
+both switchers running as administrator with no prompt — it asks once, while the task is
+being created.
 
-**General**
+One task is enough for both of them. It runs `start-both-window-and-app-switcher.ahk`, which
+starts the two switchers with `Run`, and a program started by an elevated program is elevated
+too, so elevating the launcher hands administrator rights to both switchers before it exits.
 
-- Name: anything. `Start Both Window and App Switcher (as Admin)` says what it does.
-- Leave **Run only when user is logged on** selected. The alternative, _Run whether user is
-  logged on or not_, runs the scripts in a session with no desktop, where they can neither
-  see the keyboard nor draw a panel.
-- Check **Run with highest privileges**. This is the setting the whole task exists for.
-- Configure for: the newest Windows offered.
+Every setting the task is given, and the reason for each, is written out in the comments of
+`install-startup-task.ps1`. The ones that matter most:
 
-**Triggers > New...**
+- **Run only when user is logged on**, so the switchers run in your desktop session, where
+  the keyboard and the windows are.
+- **Run with highest privileges**. This is the setting the whole task exists for.
+- **At log on**, for your own account, after a ten second delay so it isn't racing the shell
+  while Windows is still starting up.
+- **Allowed to start on battery**. Otherwise booting a laptop unplugged gets you no switchers
+  at all, and nothing on screen to say why.
+- **Normal priority**. Scheduled tasks default to below-normal priority, which both switchers
+  would inherit from the launcher, and a keyboard hook should not run as background work.
 
-- Begin the task: **At log on**, for your own account.
-- Optionally set _Delay task for_ to 30 seconds, so it isn't racing the shell while Windows
-  is still starting up.
+The task is named `Start Both Window and App Switcher (as Admin)`, and it can be run on
+demand, which restarts both switchers, elevated and without a prompt — convenient while
+editing them:
 
-**Actions > New...**
+```powershell
+Start-ScheduledTask -TaskName "Start Both Window and App Switcher (as Admin)"
+```
 
-- Action: **Start a program**
-- Program/script: AutoHotkey's interpreter —
-  `C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe` for an all-users install, or
-  `C:\Users\<you>\AppData\Local\Programs\AutoHotkey\v2\AutoHotkey64.exe` for a per-user one.
-  The `v2` folder tracks whichever v2 release is current, so the task keeps working across
-  AutoHotkey updates. Pointing the action straight at the `.ahk` instead relies on the file
-  association, which is the flakier of the two.
-- Add arguments: `"C:\path\to\start-both-window-and-app-switcher.ahk"` — _with_ the quotes,
-  since the path may contain spaces.
-- Start in: `C:\path\to` — _without_ quotes. This field rejects them, and that's a common
-  reason for a task that looks like it ran and did nothing.
-
-**Conditions**
-
-- Clear _Start the task only if the computer is on AC power_. Left checked, booting a laptop
-  on battery gets you no switchers at all, and nothing on screen to say why.
-
-Nothing in the **Settings** tab needs changing, including the two settings that sound as
-though they would stop the switchers: _Stop the task if it runs longer than 3 days_, and
-_Stop if the computer switches to battery power_ over in Conditions. Both are checked by
-default, and neither reaches the switchers.
-
-What the task runs is the launcher. The launcher starts `app-switcher.ahk` and
-`window-switcher.ahk`, which inherit its administrator rights, and then exits — about a
-second after logon, with both switchers left running on their own. Task Scheduler doesn't
-count those two as part of the task: while both are running the task's own state reads Ready
-rather than Running, and ending the task leaves both of them running. So a setting that ends
-the task can only ever end a launcher that is already gone.
-
-(Clearing the battery one anyway is more awkward than it looks, since it greys out as soon as
-the box above it is clear and greying a box doesn't clear it: you'd tick the AC box to
-re-enable it, clear it, then clear the AC box again.)
-
-That all changes if the task points straight at `window-switcher.ahk` or `app-switcher.ahk`
-instead of at the launcher. Then the switcher _is_ the task's process, both settings do end
-it, and for the window switcher that arrives as a kill — the case under
-[Known Issues](#window-switcher-1) that leaves hidden windows hidden. Clear both if the task
-is set up that way.
-
-One default worth keeping is _Allow task to be run on demand_, which leaves
-`schtasks /run /tn "<task name>"` able to restart both switchers, elevated and without a
-prompt — convenient while editing them.
+Keep the task pointed at the launcher. The launcher exits about a second after it starts, and
+Task Scheduler doesn't count the two switchers it leaves behind as part of the task: while
+both are running the task's own state reads Ready rather than Running, and ending the task
+leaves both of them running. If the task pointed straight at `window-switcher.ahk` instead,
+the switcher would _be_ the task's process, anything that ends the task would end it, and
+that arrives as a kill — the case under [Known Issues](#window-switcher-1) that leaves hidden
+windows hidden.
 
 ## Logical applications
 
@@ -308,5 +281,5 @@ It's unfortunate, since the app switcher is the one that has dependencies that I
 
 ## Development
 
-- The script will automatically reload if you press Ctrl+S on a window with the script's name in the title
+- Each switcher reloads itself when its own file, or a file it includes, changes on disk: saving in any editor is enough. If the new version has a syntax error, AutoHotkey shows it and the old version keeps running.
 - The [VS Code extension for AutoHotkey v2](https://marketplace.visualstudio.com/items?itemName=thqby.vscode-autohotkey2-lsp) provides auto-formatting among many other features

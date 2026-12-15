@@ -49,6 +49,17 @@ ReloadWhenScriptFilesChange(Files) {
     WatchedScriptFiles[File] := ScriptFileStamp(File)
   }
   SetTimer(CheckScriptFilesForChanges, 1000)
+  ; Confirm a reload once it has actually happened. `Reload` starts the new copy with
+  ; "/restart" on its command line, so this shows after a save has been applied and not at
+  ; logon or when the script is started by hand. Showing it from the new copy means the
+  ; message is true by the time it appears, and that it can stay up long enough to read
+  ; without holding the reload back. It closes by itself and never takes the focus.
+  if InStr(DllCall("GetCommandLine", "str"), "/restart") {
+    Splash := Gui("+AlwaysOnTop +Disabled -SysMenu +Owner", "AHK Auto-Reload")
+    Splash.Add("Text", , "`n  Reloaded " A_ScriptName "  `n")
+    Splash.Show("NoActivate")
+    SetTimer(() => Splash.Destroy(), -1500)
+  }
 }
 
 ; Modification time alone only has one-second resolution, so the size is included to catch
@@ -85,13 +96,6 @@ CheckScriptFilesForChanges() {
     return
   }
   ChangePending := false
-  ; A small window in the middle of the screen for half a second, to confirm the save was
-  ; picked up. NoActivate leaves the focus where it is; +Owner avoids a taskbar button.
-  SplashGui := Gui("+AlwaysOnTop +Disabled -SysMenu +Owner", "AHK Auto-Reload")
-  SplashGui.Add("Text", , "`n  Reloading " A_ScriptName "  `n")
-  SplashGui.Show("NoActivate")
-  Sleep(500)
-  SplashGui.Destroy()
   ; If the new version doesn't load -- a syntax error, say -- AutoHotkey shows the error and
   ; this instance simply carries on running the old code. The stamp was already updated
   ; above, so it won't try again until the file is saved again.

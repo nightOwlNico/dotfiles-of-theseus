@@ -146,7 +146,8 @@ if (-not $IsElevated) {
   Write-Host 'Administrator rights are needed to manage the task. Approve the UAC prompt to continue.'
   try {
     Start-Process -FilePath $HostExe -Verb RunAs -ArgumentList $Arguments
-  } catch {
+  }
+  catch {
     Write-Warning "Elevation was declined or failed, so nothing was changed. ($($_.Exception.Message))"
   }
   return
@@ -160,13 +161,13 @@ if (-not $IsElevated) {
 # Their command lines are only readable from an elevated shell, which this is by now.
 function Get-SwitcherProcess {
   Get-CimInstance Win32_Process -Filter "Name LIKE 'AutoHotkey%'" |
-    Where-Object {
-      $CommandLine = $_.CommandLine
-      # Compared without regard to case, as Windows paths are.
-      $CommandLine -and @($SwitcherScripts | Where-Object {
-          $CommandLine.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0
-        }).Count -gt 0
-    }
+  Where-Object {
+    $CommandLine = $_.CommandLine
+    # Compared without regard to case, as Windows paths are.
+    $CommandLine -and @($SwitcherScripts | Where-Object {
+        $CommandLine.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0
+      }).Count -gt 0
+  }
 }
 
 # Finds the AutoHotkey v2 interpreter. The `v2` folder is used on purpose: the installer
@@ -218,7 +219,8 @@ function Test-AutoHotkeyScript([string]$Interpreter, [string]$ScriptPath) {
       ExitCode = $Process.ExitCode
       Output   = "$(Get-Content -LiteralPath $OutputFile -Raw)$(Get-Content -LiteralPath $ErrorFile -Raw)".Trim()
     }
-  } finally {
+  }
+  finally {
     Remove-Item -LiteralPath $OutputFile, $ErrorFile -ErrorAction SilentlyContinue
   }
 }
@@ -229,7 +231,8 @@ if ($Uninstall) {
   if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
     Write-Host "Removed the task '$TaskName'."
-  } else {
+  }
+  else {
     Write-Host "There is no task named '$TaskName'."
   }
   # Removing the task does not end the switchers: they were started by the launcher, and
@@ -375,8 +378,8 @@ $Settings = New-ScheduledTaskSettingsSet `
 # The description is what shows up in Task Scheduler, so it says where the task came from
 # and how to change it.
 $Description = "Starts the app switcher and the window switcher elevated at logon, so their " +
-  "shortcuts also work while an administrator window is focused. Created by $PSCommandPath; " +
-  "run that script again to update this task, or with -Uninstall to remove it."
+"shortcuts also work while an administrator window is focused. Created by $PSCommandPath; " +
+"run that script again to update this task, or with -Uninstall to remove it."
 
 $Task = New-ScheduledTask -Action $Action -Trigger $Trigger -Principal $Principal `
   -Settings $Settings -Description $Description
@@ -397,7 +400,8 @@ Start-Sleep -Seconds 3
 $Running = @(Get-SwitcherProcess)
 if ($Running.Count -eq $SwitcherScripts.Count) {
   Write-Host "Both switchers are running, and will start at every logon."
-} else {
+}
+else {
   Write-Warning "Expected $($SwitcherScripts.Count) running switcher processes but found $($Running.Count). Check the tray, and the task's history in Task Scheduler."
 }
 Write-Host ''

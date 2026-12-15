@@ -97,10 +97,11 @@ function cargo {
         -SkipAutomaticLocation
     }
     finally {
-      # Restore icons after Visual Studio changes the environment.
-      if ($null -ne $global:MoonIconDaemonWatcher) {
-        $global:MoonIconDaemonWatcher.Sync()
-      }
+      # DISABLED: the moon-icon-daemon repo is no longer used for anything.
+      # # Restore icons after Visual Studio changes the environment.
+      # if ($null -ne $global:MoonIconDaemonWatcher) {
+      #   $global:MoonIconDaemonWatcher.Sync()
+      # }
     }
 
     if (-not $env:VSCMD_VER) {
@@ -128,8 +129,11 @@ $ExecutionContext.SessionState.InvokeCommand.LocationChangedAction = {
 }
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ls After Every cd ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-# Keep MOON_ICON synchronized with Moon Icon Daemon's published icon.
-. 'D:\dev\moon-icon-daemon\shell-scripts\sync-moon-icon.ps1'
+# DISABLED: the moon-icon-daemon repo is no longer used for anything. Its
+# daemon and scheduled task were removed and the repo was archived on GitHub,
+# so this profile must not load any script from it.
+# # Keep MOON_ICON synchronized with Moon Icon Daemon's published icon.
+# . 'D:\dev\moon-icon-daemon\shell-scripts\sync-moon-icon.ps1'
 
 # ================== Shell Integration for WezTerm + Starship ==================
 # https://wezterm.org/shell-integration.html#osc-7-on-windows-with-powershell-with-starship
